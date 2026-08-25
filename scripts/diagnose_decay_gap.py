@@ -107,6 +107,15 @@ def main() -> None:
     vw_panel = build_panel(normalize_long_short_panel(vw_raw, predictors), docs)
     results["E_value_weighted_deciles"] = pooled_decay(vw_panel)
 
+    # F. MP-curated-style cut: top-3 finance journals (optionally <=2012 pubs)
+    enriched_journal = panel.merge(
+        metadata[["anomaly", "Journal", "Year"]], on="anomaly", how="left"
+    )
+    top = enriched_journal.loc[enriched_journal["Journal"].isin(["JF", "JFE", "RFS"])]
+    results["F_top3_journals_all_years"] = pooled_decay(top)
+    results["F_top3_journals_le_2012"] = pooled_decay(top.loc[top["Year"] <= 2012])
+
+
     output = processed_dir() / "decay_gap_diagnosis.json"
     output.write_text(json.dumps(results, indent=2), encoding="utf-8")
     print(json.dumps(results, indent=2))
