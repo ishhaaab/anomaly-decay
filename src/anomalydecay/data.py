@@ -87,9 +87,16 @@ def download_osap_portfolio(
     return frame
 
 
-def download_osap_portfolios(force: bool = False) -> pd.DataFrame:
-    """Download and cache all original-paper OSAP portfolio rows once."""
-    path = raw_dir() / "osap_op_all_202510.csv"
+def download_osap_variant_ports(data_name: str, force: bool = False) -> pd.DataFrame:
+    """Download and cache one OSAP portfolio variant release-wide.
+
+    ``data_name`` is one of the names reported by ``OpenAP.list_port()`` such
+    as ``op``, ``deciles_ew``, ``deciles_vw``, ``ex_nyse_p20_me``, or
+    ``ex_price5``. All variants share the ``op`` row schema including LS rows,
+    which was verified against ``deciles_vw`` on this environment.
+    """
+    safe_name = data_name.replace("/", "_")
+    path = raw_dir() / f"osap_{safe_name}_202510.csv"
     if path.exists() and not force:
         return pd.read_csv(path)
 
@@ -98,13 +105,13 @@ def download_osap_portfolios(force: bool = False) -> pd.DataFrame:
     last_error: Exception | None = None
     for attempt in range(4):
         try:
-            frame = oap.OpenAP(OSAP_RELEASE).dl_port("op", "pandas")
+            frame = oap.OpenAP(OSAP_RELEASE).dl_port(data_name, "pandas")
             break
-        except Exception as exc:  # network failures are upstream/transient
+        except Exception as exc:  # transient upstream Google Drive failures
             last_error = exc
             if attempt == 3:
                 raise RuntimeError(
-                    "OSAP release-wide download failed after 4 attempts. "
+                    f"OSAP variant {data_name!r} download failed after 4 attempts. "
                     "Check connectivity to drive.google.com and retry."
                 ) from exc
             time.sleep(2**attempt)
@@ -112,9 +119,18 @@ def download_osap_portfolios(force: bool = False) -> pd.DataFrame:
     _write_manifest(
         path,
         OSAP_SOURCE_URL,
-        {"release": OSAP_RELEASE_LABEL, "download_method": "OpenAP.dl_port('op', 'pandas')", "rows": len(frame)},
+        {
+            "release": OSAP_RELEASE_LABEL,
+            "download_method": f"OpenAP.dl_port({data_name!r}, 'pandas')",
+            "rows": len(frame),
+        },
     )
     return frame
+
+
+def download_osap_portfolios(force: bool = False) -> pd.DataFrame:
+    """Download and cache all original-paper OSAP portfolio rows once."""
+    return download_osap_variant_ports("op", force=force)
 
 
 def normalize_long_short_panel(frame: pd.DataFrame, predictors: list[str]) -> pd.DataFrame:
