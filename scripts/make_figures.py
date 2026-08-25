@@ -30,6 +30,7 @@ def main() -> None:
 
     event = event_time_summary(panel)
     ax = plot_event_time(event)
+    ax.set_title(f"Mean long-short return around publication ({panel['anomaly'].nunique()} anomalies)")
     ax.get_figure().savefig(figures / f"{name}_fig1_event_time.png", dpi=150, bbox_inches="tight")
 
     half_lives = estimate_half_life(panel)
@@ -39,6 +40,8 @@ def main() -> None:
     sensitivity = cost_sensitivity(panel)
     ax = plot_survival_sensitivity(sensitivity)
     ax.set_title("Modelled net-of-cost survival under assumed trading frictions")
+    for container in ax.containers:
+        ax.bar_label(container, fmt="%d", fontsize=8, padding=2)
     ax.get_figure().savefig(figures / f"{name}_fig3_cost_survival.png", dpi=150, bbox_inches="tight")
 
     print(f"figures written to {figures} for panel {name!r}")

@@ -30,12 +30,21 @@ def anomaly_mean_tests(panel: pd.DataFrame, regime: str = "in_sample") -> pd.Dat
     return result.reset_index()
 
 
-def estimate_half_life(panel: pd.DataFrame, min_observations: int = 24) -> pd.DataFrame:
-    """Estimate log-absolute-return decay after publication when identifiable.
+def estimate_half_life(
+    panel: pd.DataFrame,
+    min_observations: int = 24,
+    min_slope_tstat: float = -1.96,
+) -> pd.DataFrame:
+    """Estimate post-publication decay when it is statistically identified.
 
-    This is a descriptive diagnostic, not a structural model: zeros and
-    non-positive slopes are reported as unavailable rather than fabricated.
+    Fits log|return| on event month per anomaly. A half-life is reported only
+    when the slope is negative AND its t-statistic <= ``min_slope_tstat``
+    (default -1.96): near-zero slopes otherwise yield economically meaningless
+    half-lives (tens of thousands of months). Unidentifiable fits are reported
+    as missing, never imputed.
     """
+    from scipy import stats as sps
+
     rows = []
     for anomaly, group in panel.groupby("anomaly"):
         data = group.loc[group["post_publication"] & (group["event_month"] >= 0), ["event_month", "return"]].dropna()
@@ -43,7 +52,16 @@ def estimate_half_life(panel: pd.DataFrame, min_observations: int = 24) -> pd.Da
         if len(data) < min_observations:
             rows.append({"anomaly": anomaly, "n": len(data), "half_life_months": np.nan})
             continue
-        slope, intercept = np.polyfit(data["event_month"], np.log(data["return"].abs()), 1)
-        half_life = -np.log(2) / slope if slope < 0 else np.nan
-        rows.append({"anomaly": anomaly, "n": len(data), "log_abs_slope": slope, "half_life_months": half_life})
+        fit = sps.linregress(data["event_month"], np.log(data["return"].abs()))
+        tstat = fit.slope / fit.stderr if fit.stderr > 0 else 0.0
+        identified = fit.slope < 0 and tstat <= min_slope_tstat
+        rows.append(
+            {
+                "anomaly": anomaly,
+                "n": len(data),
+                "log_abs_slope": fit.slope,
+                "log_abs_slope_tstat": tstat,
+                "half_life_months": -np.log(2) / fit.slope if identified else np.nan,
+            }
+        )
     return pd.DataFrame(rows)

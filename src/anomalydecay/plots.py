@@ -18,7 +18,10 @@ def plot_half_lives(half_lives, ax=None):
     ax = ax or plt.subplots(figsize=(10, 4))[1]
     identifiable = half_lives.dropna(subset=["half_life_months"]).sort_values("half_life_months")
     ax.bar(identifiable["anomaly"], identifiable["half_life_months"])
-    ax.set(ylabel="Half-life (months)", title="Post-publication half-life estimates")
+    ax.set(
+        ylabel="Half-life (months)",
+        title="Post-publication half-lives (decay significant at 5%)",
+    )
     ax.tick_params(axis="x", rotation=90)
     return ax
 
