@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anomaly metadata",
+  "type": "object",
+  "required": [
+    "anomaly",
+    "source_paper",
+    "sample_start_year",
+    "sample_end_year",
+    "publication_year",
+    "portfolio_method",
+    "weighting",
+    "return_units"
+  ],
+  "properties": {
+    "anomaly": {"type": "string", "minLength": 1},
+    "source_paper": {"type": "string", "minLength": 1},
+    "sample_start_year": {"type": "integer", "minimum": 1900},
+    "sample_end_year": {"type": "integer", "minimum": 1900},
+    "publication_year": {"type": "integer", "minimum": 1900},
+    "publication_date": {"type": ["string", "null"], "format": "date"},
+    "publication_date_basis": {
+      "type": "string",
+      "enum": ["verified_exact_date", "publication_year_proxy"]
+    },
+    "portfolio_method": {"type": "string", "minLength": 1},
+    "weighting": {"type": "string", "minLength": 1},
+    "weighting_notes": {"type": ["string", "null"]},
+    "return_units": {"type": "string", "enum": ["decimal", "percentage_points"]},
+    "universe": {"type": ["string", "null"]},
+    "microcap_treatment": {"type": ["string", "null"]},
+    "liquidity_proxy": {"type": ["string", "null"]},
+    "source_release": {"type": "string", "minLength": 1}
+  },
+  "additionalProperties": false
+}

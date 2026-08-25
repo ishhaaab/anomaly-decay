@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anomaly-decay"
+version = "0.1.0"
+description = "Reproduce and extend McLean and Pontiff (2016) anomaly decay results."
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "numpy>=1.24,<3",
+    "pandas>=2.0,<3",
+    "scipy>=1.10,<2",
+    "openassetpricing>=0.0.2,<0.1",
+    "pandas-datareader>=0.10,<0.12",
+    "linearmodels>=5.0,<8",
+    "statsmodels>=0.14,<1",
+    "matplotlib>=3.7,<4",
+    "seaborn>=0.13,<1",
+    "jupyter>=1.0,<2",
+    "nbformat>=5.9,<6",
+]
+
+[project.scripts]
+validate-anomaly = "anomalydecay.validate:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-dir]
+"" = "src"

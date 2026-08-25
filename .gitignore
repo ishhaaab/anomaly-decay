@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+.venv/
+
+# Tooling
+.*/
+
+# Docs (for personal use and project tracking)
+docs/*
+!docs/*.json
+
+
+# Data (large size but can be re-downloaded from OSAP / JKP / French)
+data/raw/
+data/processed/
+*.parquet
+*.feather
+
+# Regenerable analysis outputs (figures, derived tables)
+results/
+# Note to self: keep small, final result CSVs by force-adding them: git add -f path/to/result.csv
