@@ -1,8 +1,11 @@
-"""Generate the three report figures from the processed starter panel.
+"""Generate report figures from a processed panel.
 
-Outputs land in results/figures/ (gitignored, regenerable). Run after
-scripts/build_panel.py.
+Usage: python scripts/make_figures.py [panel_name]
+where panel_name selects data/processed/{panel_name}_panel.csv
+(defaults to ``starter``). Outputs land in results/figures/ (gitignored).
 """
+
+import argparse
 
 import pandas as pd
 
@@ -14,27 +17,35 @@ from anomalydecay.stats import estimate_half_life
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("panel_name", nargs="?", default="starter")
+    args = parser.parse_args()
+    name = args.panel_name
     figures = results_dir() / "figures"
     figures.mkdir(parents=True, exist_ok=True)
     panel = pd.read_csv(
-        processed_dir() / "starter_panel.csv",
+        processed_dir() / f"{name}_panel.csv",
         parse_dates=["month", "sample_end", "publication_date"],
     )
 
     event = event_time_summary(panel)
     ax = plot_event_time(event)
-    ax.get_figure().savefig(figures / "fig1_event_time.png", dpi=150, bbox_inches="tight")
+    ax.get_figure().savefig(figures / f"{name}_fig1_event_time.png", dpi=150, bbox_inches="tight")
 
     half_lives = estimate_half_life(panel)
     ax = plot_half_lives(half_lives)
-    ax.get_figure().savefig(figures / "fig2_half_lives.png", dpi=150, bbox_inches="tight")
+    ax.get_figure().savefig(figures / f"{name}_fig2_half_lives.png", dpi=150, bbox_inches="tight")
 
     sensitivity = cost_sensitivity(panel)
     ax = plot_survival_sensitivity(sensitivity)
     ax.set_title("Modelled net-of-cost survival under assumed trading frictions")
-    ax.get_figure().savefig(figures / "fig3_cost_survival.png", dpi=150, bbox_inches="tight")
+    ax.get_figure().savefig(figures / f"{name}_fig3_cost_survival.png", dpi=150, bbox_inches="tight")
 
-    print(f"figures written to {figures}")
+    print(f"figures written to {figures} for panel {name!r}")
+
+
+if __name__ == "__main__":
+    main()
 
 
 if __name__ == "__main__":

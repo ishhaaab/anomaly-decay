@@ -44,6 +44,23 @@ def event_time_summary(panel: pd.DataFrame, lower: int = -60, upper: int = 60) -
     return event.groupby("event_month")["return"].agg(mean="mean", count="count", anomalies="nunique").reset_index()
 
 
+def select_predictors(documentation: pd.DataFrame, portfolio_frame: pd.DataFrame) -> list[str]:
+    """Intersection of documented acronyms and predictors having LS rows."""
+    ls_names = set(
+        portfolio_frame.loc[portfolio_frame["port"].astype(str).eq("LS"), "signalname"].unique()
+    )
+    documented = set(documentation["Acronym"])
+    return sorted(ls_names & documented)
+
+
+def drop_thin_in_sample(panel: pd.DataFrame, min_in_sample_obs: int = 24) -> tuple[pd.DataFrame, list[str]]:
+    """Exclude anomalies with too few in-sample months; return kept panel and dropped names."""
+    counts = panel.loc[panel["regime"].eq("in_sample")].groupby("anomaly").size()
+    keep = counts[counts >= min_in_sample_obs].index
+    dropped = sorted(set(panel["anomaly"]) - set(keep))
+    return panel.loc[panel["anomaly"].isin(keep)].copy(), dropped
+
+
 def classify_regimes(
     returns: pd.DataFrame,
     sample_end_year: int,
