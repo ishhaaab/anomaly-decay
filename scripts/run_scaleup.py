@@ -42,6 +42,8 @@ def main() -> None:
     event_time_summary(panel).to_csv(processed_dir() / "full_event_time.csv", index=False)
 
     result = fit_mp_regression(panel)
+    result_month_fe = fit_mp_regression(panel, time_effects=True)
+    result_two_way = fit_mp_regression(panel, two_way_cluster=True)
     metadata_columns = [
         "Acronym", "Authors", "Year", "SampleStartYear", "SampleEndYear",
         "Journal", "Cat.Economic", "Signal Rep Quality", "Predictability in OP",
@@ -99,6 +101,10 @@ def main() -> None:
         "date_max": str(panel["month"].max().date()),
         "coefficients": {k: float(v) for k, v in result.params.items()},
         "tstats": {k: float(v) for k, v in result.tstats.items()},
+        "month_fe_coefficients": {k: float(v) for k, v in result_month_fe.params.items()},
+        "month_fe_tstats": {k: float(v) for k, v in result_month_fe.tstats.items()},
+        "two_way_cluster_coefficients": {k: float(v) for k, v in result_two_way.params.items()},
+        "two_way_cluster_tstats": {k: float(v) for k, v in result_two_way.tstats.items()},
         "half_life_estimable": int(half_lives["half_life_months"].notna().sum()),
         "factor_alphas_surviving_bh_5pct": int(alphas["alpha_reject_bh_ff5"].sum()),
         "rep_quality_counts": docs.loc[docs["Acronym"].isin(kept), "Signal Rep Quality"]

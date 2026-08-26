@@ -55,7 +55,7 @@ estimated by `linearmodels.PanelOLS` with standard errors clustered by calendar 
 | Estimator | Out-of-sample | Post-publication |
 |---|---:|---:|
 | Month-pooled | 24.9% | 42.3% |
-| **MP-style (headline)** | **29.9%** | **51.1%** |
+| **MP-style (headline)** | **30.0%** | **51.1%** |
 | Median anomaly | 26.2% | 58.8% |
 
 *Figure 1*: event-time curve, mean LS return by months-since-publication (−60…+60), ≥209 anomalies contributing at every event month (`full_fig1_event_time.png`).

@@ -247,7 +247,7 @@ Returns fall monotonically across the three regimes. The in-sample mean is
 | Estimator | Out-of-sample | Post-publication |
 |---|---:|---:|
 | Month-pooled | 24.9% | 42.3% |
-| MP-style (headline) | 29.9% | 51.1% |
+| MP-style (headline) | 30.0% | 51.1% |
 | Median anomaly | 26.2% | 58.8% |
 
 The estimator matters. The month-pooled number, 42.3%, is the smallest, and
@@ -458,15 +458,19 @@ long-short data, and the tables above state them plainly.
 
 ## 9. Reproducibility
 
-All numbers trace to committed scripts and artifacts.
+All numbers trace to the committed scripts below, run against the pinned OSAP
+release `202510`.
 
 ```powershell
-.\ .venv\Scripts\python.exe scripts\build_panel.py
-.\ .venv\Scripts\python.exe scripts\run_scaleup.py
-.\ .venv\Scripts\python.exe scripts\run_robustness.py
-.\ .venv\Scripts\python.exe scripts\make_figures.py full
-.\ .venv\Scripts\python.exe scripts\diagnose_decay_gap.py
+.\.venv\Scripts\python.exe scripts\build_panel.py
+.\.venv\Scripts\python.exe scripts\run_scaleup.py
+.\.venv\Scripts\python.exe scripts\run_rigor.py
+.\.venv\Scripts\python.exe scripts\run_robustness.py
+.\.venv\Scripts\python.exe scripts\make_figures.py full
+.\.venv\Scripts\python.exe scripts\diagnose_decay_gap.py
 ```
+
+The Table 4 baseline, month-fixed-effects, and two-way-cluster rows are produced by `run_scaleup.py`; the window-cut and pre-sample share by `diagnose_decay_gap.py`.
 
 Data: Open Source Asset Pricing (Chen and Zimmermann, 2022),
 openassetpricing.com. Factors: Kenneth French Data Library. Design basis:
