@@ -20,7 +20,7 @@ from anomalydecay.data import (
     normalize_long_short_panel,
     processed_dir,
 )
-from anomalydecay.panel import build_panel, select_predictors
+from anomalydecay.panel import build_panel, pre_sample_start_mask, select_predictors
 
 REGIMES = ["in_sample", "post_sample_pre_publication", "post_publication"]
 
@@ -61,6 +61,35 @@ def main() -> None:
 
     # A. aggregation
     results["A_pooled_months"] = pooled_decay(panel)
+
+    # A0. pre-sample months: share of baseline in-sample months that predate the
+    # documented original-paper sample start, and the documented-window-only
+    # decay on every estimator.
+    pre_mask = pre_sample_start_mask(panel)
+    in_sample = panel["regime"].eq("in_sample")
+    results["A0_pre_sample_share"] = {
+        "in_sample_months": int(in_sample.sum()),
+        "predating_months": int((in_sample & pre_mask).sum()),
+        "share_pct": round((in_sample & pre_mask).sum() / in_sample.sum() * 100, 2),
+    }
+    documented = panel.loc[~pre_mask]
+    results["A0_documented_window_only"] = {
+        "pooled": pooled_decay(documented),
+        "mp_style": {
+            "pspp_decay_pct": round(
+                (1 - documented.groupby(["anomaly", "regime"])["return"].mean()
+                 .unstack("regime").dropna()["post_sample_pre_publication"].mean() /
+                 documented.groupby(["anomaly", "regime"])["return"].mean()
+                 .unstack("regime").dropna()["in_sample"].mean()) * 100, 2),
+            "postpub_decay_pct": round(
+                (1 - documented.groupby(["anomaly", "regime"])["return"].mean()
+                 .unstack("regime").dropna()["post_publication"].mean() /
+                 documented.groupby(["anomaly", "regime"])["return"].mean()
+                 .unstack("regime").dropna()["in_sample"].mean()) * 100, 2),
+        },
+        "n_anomalies": int(documented["anomaly"].nunique()),
+    }
+
     results["A_anomaly_equal_weighted"] = anomaly_level_decay(panel)
     means = panel.groupby(["anomaly", "regime"])["return"].mean().unstack("regime").dropna()
     results["A_mp_style_average_of_anomaly_means"] = {

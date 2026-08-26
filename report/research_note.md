@@ -83,7 +83,7 @@ estimated by `linearmodels.PanelOLS` with standard errors clustered by calendar 
 
 Reading:
 
-0. **Pre-sample months**: OSAP replications often begin before the source paper's window; 21.3% of baseline "in-sample" months predate it. Restricting to documented windows raises decay on every estimator — the baseline headline is conservative.
+0. **Pre-sample months**: OSAP replications often begin before the source paper's window; 33.2% of baseline "in-sample" months predate it. Restricting to documented windows raises decay on every estimator — the baseline headline is conservative.
 1. **Estimator**: MP-style aggregation recovers most of the gap (51.1%); the median anomaly matches MP outright (58.8%). Month-pooled weighting overweights long-history anomalies and is *not* MP's method.
 2. **Construction**: value-weighted deciles hit 57.9% — equal-weighted originals load on microcaps where measured decay compresses.
 3. **Era composition (observational, hypothesis only)**: our 13 pre-1990 classics decay at MP rates; the 199 modern publications decay less. This is *consistent with* MP's arbitrage-capital story — post-1995, systematic capital was often already deployed when papers landed — but this analysis measures no arbitrage capital directly; era proxies also absorb compositional, data-quality, and macro-regime differences, so the mechanism is not identified. The journal-prestige cut does *not* recover MP's magnitude (37–38%), so prestige filtering alone isn't the story either.
@@ -120,7 +120,7 @@ The quotable result: even before demanding statistical significance, roughly **9
 - **Published-only selection**: anomalies enter the sample by having been published; nothing here measures unpublished failures. MP share this constraint.
 - **Replication data**: OSAP portfolios are careful replications, not CRSP-native reconstructions; construction differences versus original papers (and versus MP's own implementations) move levels.
 - **Date proxy**: publication month is a convention; its measured impact is <1pp but exact-date robustness remains open.
-- **In-sample window breadth**: the baseline keeps 21.3% of months that predate the documented sample start (OSAP replications begin early). The documented-window-only cut raises decay on every estimator (Section 5), so this choice makes the headline conservative rather than flattering — but the regime label "in-sample" should be read as "pre-publication baseline."
+- **In-sample window breadth**: the baseline keeps 33.2% of months that predate the documented sample start (OSAP replications begin early). The documented-window-only cut raises decay on every estimator (Section 5), so this choice makes the headline conservative rather than flattering — but the regime label "in-sample" should be read as "pre-publication baseline."
 - **Unconditional regime means pool heterogeneous windows**; the fixed-effects regression is the disciplined estimate, and it lands marginally significant, so headline language stays at "pattern reproduced," never point-match claimed.
 - **Cost model is proportional and turnover-blind**; borrow fees, capacity, and impact are absent, so survival counts are optimistic *and* pessimistic in different directions. "Survive" always means "positive modelled mean net return," never realized investor profitability.
 

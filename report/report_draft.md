@@ -371,7 +371,7 @@ data. **Figure 3** plots these nine.
 | Value-weighted deciles | 32.8% | 57.9% | 179 |
 | Published before 1990 | 59.7% | 55.5% | 13 |
 | Published 1990 or later | 22.6% | 40.7% | 199 |
-| Documented windows only | - | 56.3% | 212 |
+| Documented windows only (MP-style) | 37.4% | 56.3% | 212 |
 | Top-3 journals, 2012 or earlier | 20.1% | 37.4% | 119 |
 | Good replications only | 25.0% | 42.9% | 158 |
 | December convention | 26.2% | 42.8% | 212 |
@@ -379,7 +379,7 @@ data. **Figure 3** plots these nine.
 Four findings explain most of the gap to the original study's 58%.
 
 First, **pre-sample months**. OSAP replications often begin before the source
-paper's documented window. 21.3% of baseline in-sample months predate it.
+paper's documented window. 33.2% of baseline in-sample months predate it.
 Restricting to the documented window raises decay on every estimator. The
 baseline headline is therefore conservative, not inflated.
 
@@ -447,7 +447,7 @@ long-short data, and the tables above state them plainly.
   papers move levels.
 - **Date proxy.** Publication month is a convention. Its measured impact is
   under one percentage point, but exact-date robustness remains open.
-- **In-sample window breadth.** The baseline keeps 21.3% of months that
+- **In-sample window breadth.** The baseline keeps 33.2% of months that
   predate the documented sample start. The documented-window-only cut raises
   decay on every estimator, so this choice makes the headline conservative.
   The label "in-sample" should be read as "pre-publication baseline."
