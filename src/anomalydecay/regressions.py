@@ -28,9 +28,11 @@ def fit_mp_regression(
             "fit_mp_regression requires at least two anomalies; "
             "the Phase 0 single-anomaly slice is for validation only."
         )
-    data = panel.dropna(subset=["return"]).copy()
+    data = panel.copy()
     data["month"] = pd.to_datetime(data["month"])
-    data = data.set_index(["anomaly", "month"]).sort_index()
+    if data.duplicated(subset=["anomaly", "month"]).any():
+        raise ValueError("Duplicate anomaly-month rows in regression input")
+    data = data.dropna(subset=["return"]).set_index(["anomaly", "month"]).sort_index()
     if not data.index.is_unique:
         raise ValueError("Duplicate anomaly-month rows in regression input")
     model = PanelOLS(
@@ -79,28 +81,42 @@ def factor_alpha_table(panel: pd.DataFrame, factors: pd.DataFrame, min_observati
 
     Per-anomaly estimation intentionally supports a single anomaly. The French
     5-factor series starts in July 1963, so months before that are dropped by
-    the inner join; the reported ``n`` makes the effective window visible per
-    anomaly. Anomalies with fewer than ``min_observations`` merged months, or
-    non-finite fits (rank-deficient designs), are returned with NaN estimates
-    and an explicit ``fit_status`` rather than silently fitted.
+    the inner join; the reported ``n`` is the actual estimation sample (rows
+    with missing/non-finite returns or factors are dropped before counting).
+    Pre-fit validation: designs below ``min_observations``, below full column
+    rank, or containing non-finite values return NaN estimates with an
+    explicit ``fit_status`` instead of raising or fitting degenerate models.
     """
     factor_data = factors.copy()
     if not isinstance(factor_data.index, pd.PeriodIndex):
         factor_data.index = pd.to_datetime(factor_data.index.astype(str)).to_period("M")
     factor_data = factor_data.apply(pd.to_numeric, errors="coerce").drop(columns=["RF"], errors="ignore") / 100.0
+    factor_columns = list(factor_data.columns)
     data = panel.copy()
     data["period"] = pd.to_datetime(data["month"]).dt.to_period("M")
     rows = []
     for anomaly, group in data.groupby("anomaly"):
-        merged = group.merge(factor_data, left_on="period", right_index=True, how="inner").dropna(subset=["return"])
+        merged = group.merge(factor_data, left_on="period", right_index=True, how="inner")
+        merged = merged.dropna(subset=["return"] + factor_columns)
         base = {"anomaly": anomaly, "n": int(len(merged))}
-        if len(merged) < max(min_observations, len(factor_data.columns) + 2):
+        if len(merged) < max(min_observations, len(factor_columns) + 2):
             rows.append({**base, "alpha_pct_per_month": np.nan, "alpha_tstat": np.nan,
                          "alpha_pvalue": np.nan, "r2": np.nan, "fit_status": "insufficient_observations"})
             continue
-        design = sm.add_constant(merged[list(factor_data.columns)].astype(float))
+        exog = merged[factor_columns].to_numpy(dtype=float)
+        if not np.isfinite(exog).all() or not np.isfinite(merged["return"].to_numpy(dtype=float)).all():
+            rows.append({**base, "alpha_pct_per_month": np.nan, "alpha_tstat": np.nan,
+                         "alpha_pvalue": np.nan, "r2": np.nan, "fit_status": "non_finite_input"})
+            continue
+        if np.linalg.matrix_rank(exog) < len(factor_columns):
+            rows.append({**base, "alpha_pct_per_month": np.nan, "alpha_tstat": np.nan,
+                         "alpha_pvalue": np.nan, "r2": np.nan, "fit_status": "rank_deficient"})
+            continue
+        design = sm.add_constant(pd.DataFrame(exog, columns=factor_columns, index=merged.index).astype(float))
         result = sm.OLS(merged["return"].astype(float), design).fit(cov_type="HAC", cov_kwds={"maxlags": 3})
-        if not np.isfinite(result.params.to_numpy()).all() or not np.isfinite(result.tvalues.to_numpy()).all():
+        if "const" not in result.params or not (
+            np.isfinite(result.params.to_numpy()).all() and np.isfinite(result.tvalues.to_numpy()).all()
+        ):
             rows.append({**base, "alpha_pct_per_month": np.nan, "alpha_tstat": np.nan,
                          "alpha_pvalue": np.nan, "r2": np.nan, "fit_status": "rank_deficient"})
             continue

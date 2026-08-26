@@ -30,7 +30,15 @@ def anomaly_mean_tests(panel: pd.DataFrame, regime: str = "in_sample", min_obser
             rows.append({"anomaly": anomaly, "n": len(values), "mean": values.mean() if len(values) else np.nan,
                          "tstat": np.nan, "pvalue": np.nan, "fit_status": "insufficient_observations"})
             continue
+        if np.ptp(values.to_numpy(dtype=float)) == 0:
+            rows.append({"anomaly": anomaly, "n": len(values), "mean": values.mean(),
+                         "tstat": np.nan, "pvalue": np.nan, "fit_status": "degenerate_input"})
+            continue
         test = stats.ttest_1samp(values, 0)
+        if not (np.isfinite(test.statistic) and np.isfinite(test.pvalue)):
+            rows.append({"anomaly": anomaly, "n": len(values), "mean": values.mean(),
+                         "tstat": np.nan, "pvalue": np.nan, "fit_status": "degenerate_input"})
+            continue
         rows.append({"anomaly": anomaly, "n": len(values), "mean": values.mean(),
                      "tstat": test.statistic, "pvalue": test.pvalue, "fit_status": "ok"})
     result = pd.DataFrame(rows).set_index("anomaly")
@@ -64,12 +72,17 @@ def estimate_half_life(
                          "fit_status": "insufficient_observations"})
             continue
         fit = sps.linregress(data["event_month"], np.log(data["return"].abs()))
-        if fit.stderr <= 0:
+        if not np.isfinite(fit.stderr) or fit.stderr <= 0:
             rows.append({"anomaly": anomaly, "n": len(data), "log_abs_slope": fit.slope,
-                         "log_abs_slope_tstat": 0.0, "half_life_months": np.nan,
+                         "log_abs_slope_tstat": np.nan, "half_life_months": np.nan,
                          "fit_status": "zero_std_error"})
             continue
         tstat = fit.slope / fit.stderr
+        if not np.isfinite(tstat):
+            rows.append({"anomaly": anomaly, "n": len(data), "log_abs_slope": fit.slope,
+                         "log_abs_slope_tstat": np.nan, "half_life_months": np.nan,
+                         "fit_status": "degenerate_input"})
+            continue
         identified = fit.slope < 0 and tstat <= min_slope_tstat
         rows.append(
             {

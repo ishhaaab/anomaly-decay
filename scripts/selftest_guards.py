@@ -1,0 +1,144 @@
+"""Deterministic guard self-tests — no network, no cached data required.
+
+Run:  .\\.venv\\Scripts\\python.exe scripts\\selftest_guards.py
+Each test mirrors an adversarial case from the second-pass review. Exit code
+is non-zero if any assertion fails.
+"""
+
+import numpy as np
+import pandas as pd
+
+from anomalydecay.regressions import factor_alpha_table, fit_mp_regression
+from anomalydecay.stats import anomaly_mean_tests, estimate_half_life
+
+
+def make_panel(anomalies=("A", "B"), months=36, seed=7):
+    rng = np.random.default_rng(seed)
+    frames = []
+    dates = pd.date_range("2000-01-31", periods=months, freq="ME")
+    for name in anomalies:
+        frames.append(
+            pd.DataFrame(
+                {
+                    "anomaly": name,
+                    "month": dates,
+                    "return": rng.normal(0.005, 0.02, months),
+                    "post_sample": True,
+                    "post_publication": True,
+                }
+            )
+        )
+    return pd.concat(frames, ignore_index=True)
+
+
+def test_single_anomaly_regression_raises():
+    panel = make_panel(anomalies=("A",))
+    try:
+        fit_mp_regression(panel)
+    except ValueError:
+        return "PASS"
+    raise AssertionError("single-anomaly input did not raise")
+
+
+def test_duplicate_rows_raise_even_with_nan_return():
+    panel = make_panel()
+    dup = panel.iloc[[0]].copy()
+    dup["return"] = np.nan
+    poisoned = pd.concat([panel, dup], ignore_index=True)
+    assert poisoned.duplicated(subset=["anomaly", "month"]).sum() == 1
+    try:
+        fit_mp_regression(poisoned)
+    except ValueError:
+        return "PASS"
+    raise AssertionError("duplicate row with NaN return did not raise")
+
+
+def make_factors(months, constant=False, with_nan=False):
+    rng = np.random.default_rng(11)
+    index = pd.date_range("2000-01-31", periods=months, freq="ME").to_period("M")
+    values = rng.normal(0.0, 0.01, (months, 5))
+    if constant:
+        values[:, 0] = 0.01
+    frame = pd.DataFrame(values, index=index, columns=["Mkt-RF", "SMB", "HML", "RMW", "CMA"])
+    if with_nan:
+        frame.iloc[5, 1] = np.nan
+    return frame
+
+
+def alpha_panel(months=30):
+    rng = np.random.default_rng(3)
+    dates = pd.date_range("2000-01-31", periods=months, freq="ME")
+    return pd.DataFrame({"anomaly": "X", "month": dates, "return": rng.normal(0.004, 0.02, months)})
+
+
+def test_constant_factor_returns_rank_deficient():
+    out = factor_alpha_table(alpha_panel(), make_factors(30, constant=True), min_observations=10)
+    status = out["fit_status"].iloc[0]
+    assert status == "rank_deficient", f"expected rank_deficient, got {status}"
+    assert pd.isna(out["alpha_pct_per_month"].iloc[0])
+    return "PASS"
+
+
+def test_nan_factor_does_not_crash():
+    out = factor_alpha_table(alpha_panel(), make_factors(30, with_nan=True), min_observations=10)
+    row = out.iloc[0]
+    assert row["fit_status"] == "ok" and row["n"] == 29, f"expected clean drop to n=29, got {row.to_dict()}"
+    return "PASS"
+
+
+def test_short_sample_flagged():
+    out = factor_alpha_table(alpha_panel(months=6), make_factors(6), min_observations=24)
+    assert out["fit_status"].iloc[0] == "insufficient_observations"
+    return "PASS"
+
+
+def test_half_life_zero_std_error_status():
+    months = 24
+    panel = pd.DataFrame(
+        {
+            "anomaly": "Z",
+            "month": pd.date_range("2010-02-28", periods=months, freq="ME"),
+            "return": [0.01] * months,
+            "post_publication": True,
+            "event_month": list(range(months)),
+        }
+    )
+    out = estimate_half_life(panel)
+    assert out["fit_status"].iloc[0] in {"zero_std_error", "slope_not_significant"}, out.to_dict()
+    assert pd.isna(out["half_life_months"].iloc[0])
+    return "PASS"
+
+
+def test_mean_test_degenerate_input():
+    months = 24
+    panel = pd.DataFrame(
+        {
+            "anomaly": "C",
+            "month": pd.date_range("2010-02-28", periods=months, freq="ME"),
+            "return": [0.003] * months,
+            "regime": "in_sample",
+        }
+    )
+    out = anomaly_mean_tests(panel)
+    assert out["fit_status"].iloc[0] == "degenerate_input", out.to_dict()
+    return "PASS"
+
+
+def main() -> None:
+    tests = [
+        test_single_anomaly_regression_raises,
+        test_duplicate_rows_raise_even_with_nan_return,
+        test_constant_factor_returns_rank_deficient,
+        test_nan_factor_does_not_crash,
+        test_short_sample_flagged,
+        test_half_life_zero_std_error_status,
+        test_mean_test_degenerate_input,
+    ]
+    results = {test.__name__: test() for test in tests}
+    for name, verdict in results.items():
+        print(f"{verdict}: {name}")
+    print(f"{len(results)}/{len(results)} guard tests passed")
+
+
+if __name__ == "__main__":
+    main()
