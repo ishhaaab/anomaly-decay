@@ -25,6 +25,6 @@ data/processed/
 *.feather
 
 # Regenerable analysis outputs (figures, derived tables)
-results/
+results/figures/starter*
 report/review*.md
 # Note to self: keep small, final result CSVs by force-adding them: git add -f path/to/result.csv
