@@ -41,7 +41,7 @@ def main() -> None:
     ax = plot_survival_sensitivity(sensitivity)
     ax.set_title("Modelled net-of-cost survival under assumed trading frictions")
     for container in ax.containers:
-        ax.bar_label(container, fmt="%d", fontsize=8, padding=2)
+        ax.bar_label(container, fmt="%d", fontsize=6, padding=1, rotation=90)
     ax.get_figure().savefig(figures / f"{name}_fig3_cost_survival.png", dpi=150, bbox_inches="tight")
 
     print(f"figures written to {figures} for panel {name!r}")

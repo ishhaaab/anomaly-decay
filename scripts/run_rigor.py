@@ -27,7 +27,7 @@ def main() -> None:
     )
     alphas.to_csv(processed_dir() / "starter_factor_alphas.csv", index=False)
     summary = {
-        "cost_grid": "0, 25, 50, and 100 one-way bps; round-trip is twice one-way",
+        "cost_grid": "0, 2.5, 5, 7.5, 10, 12.5, 15, 20, 25, 50, 100 one-way bps; round-trip is twice one-way",
         "multiple_testing_rows": len(tests),
         "half_life_estimable": int(half_lives["half_life_months"].notna().sum()),
         "factor_alpha_window": "FF5 availability starts 1963-07; pre-1963 months excluded per anomaly",

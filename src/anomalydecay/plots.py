@@ -38,7 +38,7 @@ def plot_survival_sensitivity(sensitivity, ax=None):
         ax.bar(positions, subset["positive_anomalies"], width=width, label=regime)
     tick_centers = [position + width * (len(regimes) - 1) / 2 for position in range(len(bps_values))]
     ax.set_xticks(tick_centers)
-    ax.set_xticklabels([f"{bps:.0f} bps" for bps in bps_values])
+    ax.set_xticklabels([f"{bps:g} bps" for bps in bps_values])
     ax.set(ylabel="Anomalies with positive mean", xlabel="Assumed one-way cost")
     ax.legend(fontsize=8)
     return ax

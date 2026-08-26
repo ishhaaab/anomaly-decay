@@ -8,8 +8,10 @@ import pandas as pd
 def apply_constant_cost(panel: pd.DataFrame, one_way_bps: float = 50.0) -> pd.DataFrame:
     """Subtract a documented round-trip monthly cost from every LS return.
 
-    The constant is an assumption, not an OSAP observation. A more defensible
-    final paper should replace it with anomaly-specific turnover/cost inputs.
+    ``one_way_bps`` is charged on entry and exit, so the round-trip cost is
+    ``2 * one_way_bps``. The constant is an assumption, not an OSAP
+    observation. A more defensible final paper should replace it with
+    anomaly-specific turnover/cost inputs.
     """
     if one_way_bps < 0:
         raise ValueError("one_way_bps must be non-negative")
@@ -29,9 +31,16 @@ def survival_by_regime(panel: pd.DataFrame, return_column: str = "net_return") -
 
 def cost_sensitivity(
     panel: pd.DataFrame,
-    one_way_bps_values: tuple[float, ...] = (0.0, 25.0, 50.0, 100.0),
+    one_way_bps_values: tuple[float, ...] = (0.0, 2.5, 5.0, 7.5, 10.0, 12.5, 15.0, 20.0, 25.0, 50.0, 100.0),
 ) -> pd.DataFrame:
-    """Count positive anomaly means over an explicit cost sensitivity grid."""
+    """Count positive anomaly means over an explicit cost sensitivity grid.
+
+    The default ladder spans the round-trip cost bands for US equities:
+    large-cap 5-10 bps round-trip (2.5-5 bps one-way), mid-cap 10-20 bps
+    round-trip (5-10 bps one-way), small-cap 20-50 bps round-trip
+    (10-25 bps one-way), up to 100 bps one-way / 200 bps round-trip as a
+    stress case.
+    """
     rows = []
     for bps in one_way_bps_values:
         net = apply_constant_cost(panel, one_way_bps=bps)
