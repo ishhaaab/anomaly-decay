@@ -21,21 +21,35 @@ def build_panel(returns: pd.DataFrame, documentation: pd.DataFrame) -> pd.DataFr
     if missing:
         raise ValueError(f"OSAP documentation is missing columns: {sorted(missing)}")
     metadata = documentation[["Acronym", "SampleStartYear", "SampleEndYear", "Year"]].rename(
-        columns={"Acronym": "anomaly", "Year": "publication_year"}
+        columns={"Acronym": "anomaly", "SampleStartYear": "sample_start_year", "Year": "publication_year"}
     )
     result = returns.merge(metadata, on="anomaly", how="left", validate="many_to_one")
-    if result[["SampleStartYear", "SampleEndYear", "publication_year"]].isna().any().any():
+    if result[["sample_start_year", "SampleEndYear", "publication_year"]].isna().any().any():
         raise ValueError("Selected returns have incomplete OSAP date metadata")
     parts = []
     for _, group in result.groupby("anomaly", sort=False):
         parts.append(
             classify_regimes(
-                group[["anomaly", "month", "return"]],
+                group[["anomaly", "month", "return", "sample_start_year"]],
                 sample_end_year=int(group["SampleEndYear"].iloc[0]),
                 publication_year=int(group["publication_year"].iloc[0]),
             )
         )
     return pd.concat(parts, ignore_index=True)
+
+
+def pre_sample_start_mask(panel: pd.DataFrame) -> pd.Series:
+    """Boolean mask for months before the documented original-paper sample start.
+
+    OSAP replications often extend earlier than the source paper's window
+    (e.g., BM series from 1951 vs documented start 1962). The baseline keeps
+    those months in the pre-publication baseline; this mask supports the
+    documented-window-only robustness cut.
+    """
+    starts = pd.to_datetime(
+        panel["sample_start_year"].astype("Int64").astype(str) + "-01-01", errors="coerce"
+    )
+    return panel["month"] < starts
 
 
 def event_time_summary(panel: pd.DataFrame, lower: int = -60, upper: int = 60) -> pd.DataFrame:

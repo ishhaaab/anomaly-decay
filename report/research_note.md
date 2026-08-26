@@ -4,7 +4,7 @@
 
 ## Abstract
 
-I reproduce the core of McLean and Pontiff (2016) on modern open data: 212 published cross-sectional predictors from the Open Source Asset Pricing project, 173,302 anomaly-months from January 1926 through December 2024. Using MP-faithful aggregation, anomaly returns fall **29.96%** out-of-sample (MP: ~26%) and **51.06%** post-publication (MP: ~58%); the median anomaly declines **58.8%** post-publication, matching MP almost exactly. The residual gap to MP concentrates in three places: estimator choice, microcap-heavy equal weighting (value-weighted deciles show 57.9% pooled decay), and sample composition — only 13 of 212 anomalies predate 1990, and those classics decay at MP-like rates (55–60%) while post-1990 publications decay less (~41%). Consistent with MP's interpretation, decay is strongest exactly where arbitrage capital concentrated earliest. A modelled cost screen shows the economic edge is fragile: 175 of 212 anomalies are gross-positive post-publication, but only **8 survive 100 bps round-trip costs and a single one survives 200 bps**.
+I reproduce the core of McLean and Pontiff (2016) on modern open data: 212 published cross-sectional predictors from the Open Source Asset Pricing project, 173,302 anomaly-months from January 1926 through December 2024. Using MP-faithful aggregation, anomaly returns fall **29.96%** out-of-sample (MP: ~26%) and **51.06%** post-publication (MP: ~58%); the median anomaly declines **58.8%** post-publication — numerically close to MP's ~58% despite different samples, constructions, and date conventions. The residual gap concentrates in three places: estimator choice, microcap-heavy equal weighting (value-weighted deciles show 57.9% pooled decay), and sample composition — only 13 of 212 anomalies predate 1990, and those classics decay at MP-like rates (55–60%) while post-1990 publications decay less (~41%), a split consistent with — though not proof of — MP's arbitrage-capital interpretation. A modelled cost screen shows the economic edge is fragile: 175 of 212 anomalies have positive gross means post-publication, but only **8 retain positive modelled net means at 50 bps one-way (100 bps round-trip) costs, and a single one at 100 bps one-way (200 bps round-trip)**. All statements here are about declines following publication in observational data; no causal identification is claimed.
 
 ## 1. Introduction
 
@@ -62,6 +62,8 @@ estimated by `linearmodels.PanelOLS` with standard errors clustered by calendar 
 
 **Pooled regression (212 anomalies):** β₁ = −0.139%/mo (t = −1.86); β₂ = −0.134%/mo (t = −1.78). Both marginally significant; consistent in sign with the raw means but attenuated because fixed effects absorb level differences and the two dummies split overlapping tails.
 
+**Alternative specifications** (robustness required by audit): adding calendar-month fixed effects *strengthens* the post-sample decline (β₁ = −0.242%/mo, t = −4.03) but eliminates the incremental post-publication effect (β₂ = −0.005%/mo, t = −0.08) — once common macro shocks are absorbed, little publication-specific decline remains in this 212-anomaly panel. Two-way (anomaly × month) clustering leaves baseline inference essentially unchanged (t = −1.76 / −1.64). The publication-increment should therefore be read as suggestive, not established; the out-of-sample shrinkage itself is the robust component across specifications.
+
 ## 5. Why our post-publication number sits below MP's 58% — a decomposition
 
 (`decay_gap_diagnosis.json`; every row reproducible via `diagnose_decay_gap.py`)
@@ -74,20 +76,22 @@ estimated by `linearmodels.PanelOLS` with standard errors clustered by calendar 
 | Value-weighted deciles | 32.8% | **57.9%** | 179 |
 | Published before 1990 | 59.7% | **55.5%** | 13 |
 | Published 1990+ | 22.6% | 40.7% | 199 |
+| Documented windows only (drop pre-sample months) | — | pooled 34.9%; MP-style 37.4% / **56.3%** | 212 |
 | Top-3 journals (JF/JFE/RFS) ≤2012 | 20.1% | 37.4% | 119 |
 | Good replications only | 25.0% | 42.9% | 158 |
 | December (vs January) convention | 26.2% | 42.8% | 212 |
 
 Reading:
 
+0. **Pre-sample months**: OSAP replications often begin before the source paper's window; 21.3% of baseline "in-sample" months predate it. Restricting to documented windows raises decay on every estimator — the baseline headline is conservative.
 1. **Estimator**: MP-style aggregation recovers most of the gap (51.1%); the median anomaly matches MP outright (58.8%). Month-pooled weighting overweights long-history anomalies and is *not* MP's method.
 2. **Construction**: value-weighted deciles hit 57.9% — equal-weighted originals load on microcaps where measured decay compresses.
-3. **Era composition is real economics, not artifact**: our 13 pre-1990 classics decay at MP rates; the 199 modern publications decay less. MP studied a world where published anomalies were immediately recognizable and tradeable; post-1995, systematic capital was already deployed when papers landed. The journal-prestige cut does *not* recover MP's magnitude (37–38%), so prestige filtering alone isn't the story — era is.
+3. **Era composition (observational, hypothesis only)**: our 13 pre-1990 classics decay at MP rates; the 199 modern publications decay less. This is *consistent with* MP's arbitrage-capital story — post-1995, systematic capital was often already deployed when papers landed — but this analysis measures no arbitrage capital directly; era proxies also absorb compositional, data-quality, and macro-regime differences, so the mechanism is not identified. The journal-prestige cut does *not* recover MP's magnitude (37–38%), so prestige filtering alone isn't the story either.
 4. **Ruled out**: the January publication proxy (<1pp), and replication-quality mix (good-only ≈ full sample).
 
 ## 6. Rigor layer
 
-**Multiple testing.** Of 212 in-sample mean tests, **174 survive Benjamini-Hochberg at 5%** — the in-sample effects are broadly real, which makes the out-of-sample shrinkage interpretable as decay rather than discovery failure. After FF5 controls (Newey-West SEs), **157/212** anomalies retain significant alpha over their full available history: these patterns are largely not repackaged standard factors, though full-history alpha is a level statement, not evidence against decay.
+**Multiple testing.** Of 212 in-sample mean tests, **174 survive Benjamini-Hochberg at 5%** — the in-sample effects are broadly real, which makes the out-of-sample shrinkage interpretable as decay rather than discovery failure. After FF5 controls (Newey-West SEs), **157/212** anomalies retain significant intercepts over their available history. That rejects zero conditional alpha under this particular five-factor specification; it is a level statement and does not establish independence from omitted factors, nonlinear exposures, or mining.
 
 **Modelled net-of-cost survival under assumed trading frictions** *(not actual investor returns; constant proportional costs applied monthly)*:
 
@@ -100,9 +104,9 @@ Reading:
 
 The quotable result: even before demanding statistical significance, roughly **96% of post-publication anomaly returns would not clear 100 bps round-trip costs**.
 
-**Half-lives.** Log-decay fits require ≥24 post-publication observations, positive returns, a negative slope, **and a slope t-statistic ≤ −1.96** — decay statistically distinguishable from zero. Under that gate only **9 of 212** anomalies qualify (11–53 years: fastest VolMkt ≈ 136 months, slowest DivYieldST ≈ 635), all with strong t-statistics. An earlier draft without the significance gate produced 35 "estimates" including degenerate values above 50,000 months — near-zero slopes dividing into the half-life formula. Reported as a diagnostic with explicit caveats rather than a headline distribution; the honest conclusion is that per-anomaly exponential decay is *rarely identified* in monthly long-short data. *Figure 2* shows the nine (`full_fig2_half_lives.png`). *Figure 3* shows the survival grid with value labels (`full_fig3_cost_survival.png`).
+**Half-lives.** Log-decay fits require ≥24 post-publication observations, nonzero absolute returns, a negative slope, **and a slope t-statistic ≤ −1.96** — decay statistically distinguishable from zero. Under that gate only **9 of 212** anomalies qualify (11–53 years: fastest VolMkt ≈ 136 months, slowest DivYieldST ≈ 635), all with strong t-statistics. An earlier draft without the significance gate produced 35 "estimates" including degenerate values above 50,000 months — near-zero slopes dividing into the half-life formula. Reported as a diagnostic with explicit caveats rather than a headline distribution; the honest conclusion is that per-anomaly exponential decay is *rarely identified* in monthly long-short data. *Figure 2* shows the nine (`full_fig2_half_lives.png`). *Figure 3* shows the survival grid with value labels (`full_fig3_cost_survival.png`).
 
-**Portfolio construction.** Re-running the pooled regression across five OSAP constructions, baseline post-sample significance (t = −2.11 on `op`) does not survive value-weighted deciles or liquidity screens, while the incremental post-publication coefficient turns more negative under microcap/price exclusion (up to t = −2.57). At full scale both coefficients hover just below conventional significance across variants — pattern-level, not estimate-level, agreement with MP.
+**Portfolio construction.** Re-running the pooled regression across five OSAP constructions: in the 22-anomaly starter slice the baseline post-sample t-statistic is −2.11 and loses significance under value-weighted deciles and liquidity screens; after scaling to all 212 anomalies the full-panel baseline is t = −1.86, and both coefficients hover just below conventional significance across variants (the incremental publication coefficient turns more negative under microcap/price exclusion, up to t = −2.57). Pattern-level, not estimate-level, agreement with MP.
 
 ## 7. Extensions (locked order)
 
@@ -112,11 +116,13 @@ The quotable result: even before demanding statistical significance, roughly **9
 
 ## 8. Limitations
 
+- **Association, not causation**: "post-publication decay" describes a decline following publication in observational data. There is no untreated control group, no exogenous variation in publication timing, and the incremental publication effect does not survive calendar-month fixed effects (Section 4). MP-style language ("publication destroys predictability") is inherited framing, not an identified mechanism.
 - **Published-only selection**: anomalies enter the sample by having been published; nothing here measures unpublished failures. MP share this constraint.
 - **Replication data**: OSAP portfolios are careful replications, not CRSP-native reconstructions; construction differences versus original papers (and versus MP's own implementations) move levels.
 - **Date proxy**: publication month is a convention; its measured impact is <1pp but exact-date robustness remains open.
+- **In-sample window breadth**: the baseline keeps 21.3% of months that predate the documented sample start (OSAP replications begin early). The documented-window-only cut raises decay on every estimator (Section 5), so this choice makes the headline conservative rather than flattering — but the regime label "in-sample" should be read as "pre-publication baseline."
 - **Unconditional regime means pool heterogeneous windows**; the fixed-effects regression is the disciplined estimate, and it lands marginally significant, so headline language stays at "pattern reproduced," never point-match claimed.
-- **Cost model is proportional and turnover-blind**; borrow fees, capacity, and impact are absent, so survival counts are optimistic *and* pessimistic in different directions.
+- **Cost model is proportional and turnover-blind**; borrow fees, capacity, and impact are absent, so survival counts are optimistic *and* pessimistic in different directions. "Survive" always means "positive modelled mean net return," never realized investor profitability.
 
 ## 9. Reproducibility and attribution
 

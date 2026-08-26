@@ -2,13 +2,23 @@
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 from linearmodels.panel import PanelOLS
 import statsmodels.api as sm
 
 
-def fit_mp_regression(panel: pd.DataFrame):
-    """Fit anomaly fixed-effects regression with month-clustered SEs."""
+def fit_mp_regression(
+    panel: pd.DataFrame,
+    time_effects: bool = False,
+    two_way_cluster: bool = False,
+):
+    """Fit anomaly fixed-effects regression with month-clustered SEs.
+
+    ``time_effects`` adds calendar-month fixed effects (common shocks absorbed;
+    regime dummies identified from cross-anomaly variation within months).
+    ``two_way_cluster`` clusters standard errors by both anomaly and month.
+    """
     required = {"anomaly", "month", "return", "post_sample", "post_publication"}
     missing = required - set(panel.columns)
     if missing:
@@ -20,14 +30,21 @@ def fit_mp_regression(panel: pd.DataFrame):
         )
     data = panel.dropna(subset=["return"]).copy()
     data["month"] = pd.to_datetime(data["month"])
-    data = data.set_index(["anomaly", "month"])
+    data = data.set_index(["anomaly", "month"]).sort_index()
+    if not data.index.is_unique:
+        raise ValueError("Duplicate anomaly-month rows in regression input")
     model = PanelOLS(
         data["return"],
         data[["post_sample", "post_publication"]],
         entity_effects=True,
+        time_effects=time_effects,
         drop_absorbed=True,
     )
-    return model.fit(cov_type="clustered", cluster_time=True)
+    return model.fit(
+        cov_type="clustered",
+        cluster_time=True,
+        cluster_entity=two_way_cluster,
+    )
 
 
 def fit_factor_controls(panel: pd.DataFrame, factors: pd.DataFrame):
@@ -57,12 +74,15 @@ def fit_factor_controls(panel: pd.DataFrame, factors: pd.DataFrame):
     return sm.OLS(data["return"].astype(float), design).fit(cov_type="HAC", cov_kwds={"maxlags": 3})
 
 
-def factor_alpha_table(panel: pd.DataFrame, factors: pd.DataFrame) -> pd.DataFrame:
+def factor_alpha_table(panel: pd.DataFrame, factors: pd.DataFrame, min_observations: int = 24) -> pd.DataFrame:
     """Per-anomaly Fama-French five-factor alpha with Newey-West standard errors.
 
-    The French 5-factor series starts in July 1963, so months before that are
-    dropped by the inner join; the reported ``n`` makes the effective window
-    visible per anomaly. Returns and factors are decimal units.
+    Per-anomaly estimation intentionally supports a single anomaly. The French
+    5-factor series starts in July 1963, so months before that are dropped by
+    the inner join; the reported ``n`` makes the effective window visible per
+    anomaly. Anomalies with fewer than ``min_observations`` merged months, or
+    non-finite fits (rank-deficient designs), are returned with NaN estimates
+    and an explicit ``fit_status`` rather than silently fitted.
     """
     factor_data = factors.copy()
     if not isinstance(factor_data.index, pd.PeriodIndex):
@@ -73,16 +93,25 @@ def factor_alpha_table(panel: pd.DataFrame, factors: pd.DataFrame) -> pd.DataFra
     rows = []
     for anomaly, group in data.groupby("anomaly"):
         merged = group.merge(factor_data, left_on="period", right_index=True, how="inner").dropna(subset=["return"])
+        base = {"anomaly": anomaly, "n": int(len(merged))}
+        if len(merged) < max(min_observations, len(factor_data.columns) + 2):
+            rows.append({**base, "alpha_pct_per_month": np.nan, "alpha_tstat": np.nan,
+                         "alpha_pvalue": np.nan, "r2": np.nan, "fit_status": "insufficient_observations"})
+            continue
         design = sm.add_constant(merged[list(factor_data.columns)].astype(float))
         result = sm.OLS(merged["return"].astype(float), design).fit(cov_type="HAC", cov_kwds={"maxlags": 3})
+        if not np.isfinite(result.params.to_numpy()).all() or not np.isfinite(result.tvalues.to_numpy()).all():
+            rows.append({**base, "alpha_pct_per_month": np.nan, "alpha_tstat": np.nan,
+                         "alpha_pvalue": np.nan, "r2": np.nan, "fit_status": "rank_deficient"})
+            continue
         rows.append(
             {
-                "anomaly": anomaly,
-                "n": int(result.nobs),
+                **base,
                 "alpha_pct_per_month": float(result.params["const"]) * 100,
                 "alpha_tstat": float(result.tvalues["const"]),
                 "alpha_pvalue": float(result.pvalues["const"]),
                 "r2": float(result.rsquared),
+                "fit_status": "ok",
             }
         )
     return pd.DataFrame(rows)
