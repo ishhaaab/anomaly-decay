@@ -28,7 +28,7 @@ def plot_half_lives(half_lives, ax=None):
 
 def plot_survival_sensitivity(sensitivity, ax=None):
     """Grouped bars of positive-mean anomaly counts across the cost grid."""
-    ax = ax or plt.subplots(figsize=(10, 4))[1]
+    ax = ax or plt.subplots(figsize=(16, 4))[1]
     regimes = list(sensitivity["regime"].unique())
     bps_values = sorted(sensitivity["one_way_bps"].unique())
     width = 0.8 / len(regimes)

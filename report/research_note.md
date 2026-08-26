@@ -1,6 +1,6 @@
 # Does Academic Research Still Destroy Stock Return Predictability? Evidence from 212 Anomalies, 1926–2024
 
-*Draft research note — status: results complete, writing in progress. All numbers trace to committed scripts and `data/processed/` artifacts. OSAP release `202510` (October 2025, v2.0.0) throughout.*
+*Draft research note. Status: results complete, writing in progress. All numbers trace to committed scripts and `data/processed/` artifacts. OSAP release `202510` (October 2025, v2.0.0) throughout.*
 
 ## Abstract
 
@@ -64,7 +64,7 @@ estimated by `linearmodels.PanelOLS` with standard errors clustered by calendar 
 
 **Alternative specifications** (robustness required by audit): adding calendar-month fixed effects *strengthens* the post-sample decline (β₁ = −0.242%/mo, t = −4.03) but eliminates the incremental post-publication effect (β₂ = −0.005%/mo, t = −0.08) — once common macro shocks are absorbed, little publication-specific decline remains in this 212-anomaly panel. Two-way (anomaly × month) clustering leaves baseline inference essentially unchanged (t = −1.76 / −1.64). The publication-increment should therefore be read as suggestive, not established; the out-of-sample shrinkage itself is the robust component across specifications.
 
-## 5. Why our post-publication number sits below MP's 58% — a decomposition
+## 5. Why the post-publication number sits below MP's 58%:
 
 (`decay_gap_diagnosis.json`; every row reproducible via `diagnose_decay_gap.py`)
 
@@ -108,11 +108,11 @@ The quotable result: even before demanding statistical significance, roughly **9
 
 **Portfolio construction.** Re-running the pooled regression across five OSAP constructions: in the 22-anomaly starter slice the baseline post-sample t-statistic is −2.11 and loses significance under value-weighted deciles and liquidity screens; after scaling to all 212 anomalies the full-panel baseline is t = −1.86, and both coefficients hover just below conventional significance across variants (the incremental publication coefficient turns more negative under microcap/price exclusion, up to t = −2.57). Pattern-level, not estimate-level, agreement with MP.
 
-## 7. Extensions (locked order)
+## 7. Extensions 
 
-1. **Secondary — half-life distribution**: implemented; identification weak (above).
+1. **Secondary — half-life distribution**: implemented; but with weak identification weak (see above).
 2. **Primary — net-of-cost survival**: implemented; headline table above.
-3. **Optional — JKP international comparison**: not started; raw JKP data will remain local (CC BY-NC 4.0), retrieval code published, attribution included if used.
+3. **Optional — JKP international comparison**: not started; using (CC BY-NC 4.0) with retrieval code published.
 
 ## 8. Limitations
 
@@ -133,4 +133,4 @@ The quotable result: even before demanding statistical significance, roughly **9
 .\.venv\Scripts\python.exe scripts\make_figures.py full
 ```
 
-Data: Open Source Asset Pricing (Chen & Zimmermann), openassetpricing.com — cite Chen & Zimmermann (2022). Factors: Kenneth French Data Library. Design basis: McLean & Pontiff (2016). No raw third-party data is redistributed by this repository.
+Data: Open Source Asset Pricing (Chen & Zimmermann), openassetpricing.com cites Chen & Zimmermann (2022). Factors: Kenneth French Data Library. Design basis: McLean & Pontiff (2016). No raw third-party data is redistributed by this repository.

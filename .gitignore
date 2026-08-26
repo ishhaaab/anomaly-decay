@@ -27,4 +27,5 @@ data/processed/
 # Regenerable analysis outputs (figures, derived tables)
 results/figures/starter*
 report/review*.md
+report/report*.md
 # Note to self: keep small, final result CSVs by force-adding them: git add -f path/to/result.csv

@@ -40,8 +40,10 @@ def main() -> None:
     sensitivity = cost_sensitivity(panel)
     ax = plot_survival_sensitivity(sensitivity)
     ax.set_title("Modelled net-of-cost survival under assumed trading frictions")
-    for container in ax.containers:
-        ax.bar_label(container, fmt="%d", fontsize=6, padding=1, rotation=90)
+    for index, container in enumerate(ax.containers):
+        # Stagger vertical label offset per regime so near-equal bar heights
+        # don't collide, while keeping labels horizontal.
+        ax.bar_label(container, fmt="%d", fontsize=6, padding=1 + index * 2)
     ax.get_figure().savefig(figures / f"{name}_fig3_cost_survival.png", dpi=150, bbox_inches="tight")
 
     print(f"figures written to {figures} for panel {name!r}")
