@@ -49,33 +49,6 @@ def fit_mp_regression(
     )
 
 
-def fit_factor_controls(panel: pd.DataFrame, factors: pd.DataFrame):
-    """Fit pooled anomaly returns with Ken French factor controls.
-
-    ``factors`` is expected to be the monthly table returned by
-    ``download_french_factors``. The French library reports percentage points;
-    this function converts numeric factor columns to decimals.
-    """
-    if not isinstance(factors.index, pd.PeriodIndex):
-        factor_data = factors.copy()
-        factor_data.index = pd.to_datetime(factor_data.index).to_period("M")
-    else:
-        factor_data = factors.copy()
-    factor_data = factor_data.apply(pd.to_numeric, errors="coerce") / 100.0
-    data = panel.copy()
-    data["period"] = pd.to_datetime(data["month"]).dt.to_period("M")
-    data = data.merge(factor_data, left_on="period", right_index=True, how="inner")
-    factor_columns = list(factor_data.columns)
-    if not factor_columns:
-        raise ValueError("No numeric factor columns were available")
-    design = pd.concat(
-        [data[factor_columns], pd.get_dummies(data["anomaly"], drop_first=True, dtype=float)],
-        axis=1,
-    )
-    design = sm.add_constant(design.astype(float))
-    return sm.OLS(data["return"].astype(float), design).fit(cov_type="HAC", cov_kwds={"maxlags": 3})
-
-
 def factor_alpha_table(panel: pd.DataFrame, factors: pd.DataFrame, min_observations: int = 24) -> pd.DataFrame:
     """Per-anomaly Fama-French five-factor alpha with Newey-West standard errors.
 

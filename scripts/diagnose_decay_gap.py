@@ -22,8 +22,6 @@ from anomalydecay.data import (
 )
 from anomalydecay.panel import build_panel, pre_sample_start_mask, select_predictors
 
-REGIMES = ["in_sample", "post_sample_pre_publication", "post_publication"]
-
 
 def pooled_decay(panel: pd.DataFrame) -> dict:
     means = panel.groupby("regime")["return"].mean()
