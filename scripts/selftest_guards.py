@@ -92,7 +92,9 @@ def test_short_sample_flagged():
     return "PASS"
 
 
-def test_half_life_zero_std_error_status():
+def test_half_life_degenerate_input_status():
+    # Constant returns: the exponential mean-decay fit has no variation to
+    # estimate, so it must be flagged as degenerate, never assigned a half-life.
     months = 24
     panel = pd.DataFrame(
         {
@@ -104,8 +106,36 @@ def test_half_life_zero_std_error_status():
         }
     )
     out = estimate_half_life(panel)
-    assert out["fit_status"].iloc[0] in {"zero_std_error", "slope_not_significant"}, out.to_dict()
+    assert out["fit_status"].iloc[0] in {"degenerate_input", "fit_failed"}, out.to_dict()
     assert pd.isna(out["half_life_months"].iloc[0])
+    return "PASS"
+
+
+def test_half_life_extrapolation_flag():
+    # Slow decay over a short window: the fitted half-life must exceed the
+    # observed post-publication span and be flagged extrapolated, never drawn
+    # as a fully-anchored measurement.
+    months = 24
+    event = np.arange(months, dtype=float)
+    rng = np.random.default_rng(5)
+    # Slow decay (HL ~173 months) over a 23-month window with tight noise, so
+    # the decay is statistically significant yet its half-life exceeds the
+    # observed span -> must be flagged extrapolated.
+    returns = 0.05 * np.exp(-0.004 * event) + rng.normal(0, 0.0015, months)
+    panel = pd.DataFrame(
+        {
+            "anomaly": "R",
+            "month": pd.date_range("2010-02-28", periods=months, freq="ME"),
+            "return": returns,
+            "post_publication": True,
+            "event_month": event,
+        }
+    )
+    out = estimate_half_life(panel)
+    row = out.iloc[0]
+    assert row["fit_status"] == "identified", row.to_dict()
+    assert bool(row["extrapolated"]), row.to_dict()
+    assert row["half_life_months"] > row["observed_span_months"], row.to_dict()
     return "PASS"
 
 
@@ -131,7 +161,8 @@ def main() -> None:
         test_constant_factor_returns_rank_deficient,
         test_nan_factor_does_not_crash,
         test_short_sample_flagged,
-        test_half_life_zero_std_error_status,
+        test_half_life_degenerate_input_status,
+        test_half_life_extrapolation_flag,
         test_mean_test_degenerate_input,
     ]
     results = {test.__name__: test() for test in tests}

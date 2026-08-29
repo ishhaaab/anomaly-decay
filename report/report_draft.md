@@ -128,11 +128,11 @@ deciles and two liquidity screens, so the microcap channel can be isolated.
 ### 4.1 Regime assignment
 
 Each anomaly-month is assigned exactly one regime. For anomaly *i* at month
-*t*, let *S₍ᵢⱼ* denote the sample end year and *Pᵢ* the publication-month
+*t*, let *Sᵢ* denote the sample end year and *Pᵢ* the publication-month
 proxy (January of the publication year). Then:
 
-- In-sample: month *t* is on or before December of *S₍ᵢⱼ*.
-- Post-sample, pre-publication: month *t* is after *S₍ᵢⱼ* and before *Pᵢ*.
+- In-sample: month *t* is on or before December of the sample end year.
+- Post-sample, pre-publication: month *t* is after the sample end year and before *Pᵢ*.
 - Post-publication: month *t* is on or after *Pᵢ*.
 
 The regime labels are exhaustive and non-overlapping.
@@ -213,18 +213,25 @@ anomaly's return is not fully explained by the five known factor exposures.
 
 ### 4.6 Half-life estimation
 
-For anomalies with at least 24 post-publication months, a log-linear decay
-regression is fit on the absolute return:
+For anomalies with at least 24 post-publication months, the mean long-short
+return is fit to an exponential decay of the *level* by nonlinear least
+squares:
 
-* ln | rᵢₜ | = a + b (t - tₚ) + uᵢₜ,*
+* rᵢₜ = a · exp(b (t - tₚ)) + uᵢₜ,   b < 0,*
 
-where *tₚ* is the publication month and *t - tₚ* is months since publication.
-A negative slope *b* implies decaying absolute returns; the half-life is
-*ln(2) / (-b)* months. The estimate is reported only if the slope is negative
-and statistically distinguishable from zero at the five percent level
-(slope t-statistic at most -1.96). Otherwise it is reported missing. This
+where *tₚ* is the publication month and *t - tₚ* is months since publication,
+so the mean return halves in *ln(2) / (-b)* months. The decay-rate standard
+error is Newey-West (HAC) robust to serial correlation and heteroskedasticity.
+A half-life is reported only if *a > 0*, the slope is negative, and the HAC
+t-statistic is at most -1.96; otherwise it is reported missing. This
 refusal-to-fit rule prevents a near-zero slope from being divided into a
-meaningless, enormous half-life.
+meaningless, enormous half-life. Each identified estimate is additionally
+flagged as *extrapolated* when its half-life exceeds the length of the observed
+post-publication window — a projection of the fitted line past the data rather
+than a measured decay — and those estimates are drawn distinctly in Figure 3.
+(An earlier draft regressed *ln|rᵢₜ|* on event time, which measured shrinkage of
+absolute-return magnitude — dominated by the smallest-|r| months — rather than
+decay of the mean; the level model above corrects that.)
 
 ## 5. Results
 
@@ -340,24 +347,34 @@ regimes.
 ### 5.5 Half-lives
 
 **Table 7. Post-publication half-lives, statistically identifiable at 5%.**
+(Mean-return level fitted to exponential decay by NLS with Newey-West HAC
+standard errors.)
 
 | Anomaly | Half-life (months) |
 |---|---:|
-| VolMkt | 136 |
-| PredictedFE | 174 |
-| fgr5yrLag | 186 |
-| DolVol | 212 |
-| AOP | 213 |
-| VolumeTrend | 258 |
-| IndMom | 378 |
-| AnalystRevision | 512 |
-| DivYieldST | 635 |
+| tang | 4 |
+| DownRecomm | 48 |
+| ChInvIA | 53 |
+| BMdec | 82 |
+| STreversal | 112 |
+| AnalystRevision | 134 |
+| EarningsSurprise | 157 |
+| AnnouncementReturn | 174 |
+| VolumeTrend | 175 |
+| DivYieldST | 373 |
 
-Under the refusal-to-fit rule, only 9 of 212 anomalies have a post-publication
-decline that is both negative and statistically significant. Their half-lives
-range from 136 months (VolMkt) to 635 months (DivYieldST), roughly 11 to 53
-years. Per-anomaly exponential decay is rarely identified in monthly long-short
-data. **Figure 3** plots these nine.
+Under the refusal-to-fit rule, only 10 of 212 anomalies have a post-publication
+mean decline that is both negative and statistically significant (HAC
+t-statistic at most -1.96). Their half-lives range from 4 months (tang) to 373
+months (DivYieldST). The set is dominated by short-horizon reversal and
+announcement signals whose post-publication mean visibly collapses. Each
+estimate is also flagged as *extrapolated* in the pipeline when its half-life
+exceeds the observed post-publication span — a projection past the data rather
+than a measured decay — and drawn hatched in Figure 3; none of the ten
+currently trips the flag, since the collapse in the mean is fast enough to be
+observed within each anomaly's own window. Per-anomaly exponential decay of the
+mean is rarely and imprecisely
+identified in monthly long-short data. **Figure 3** plots these ten.
 
 ## 6. Why the post-publication number sits below the original study
 

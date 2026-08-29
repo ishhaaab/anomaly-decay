@@ -14,14 +14,31 @@ def plot_event_time(summary, ax=None):
 
 
 def plot_half_lives(half_lives, ax=None):
-    """Bar chart of identifiable half-life estimates; missing fits stay excluded."""
+    """Bar chart of identifiable half-life estimates; missing fits stay excluded.
+
+    Half-lives flagged ``extrapolated`` (exceeding the observed post-publication
+    span) are drawn hatched and identified in the legend, so they read as model
+    projections rather than fully-anchored point estimates.
+    """
     ax = ax or plt.subplots(figsize=(10, 4))[1]
     identifiable = half_lives.dropna(subset=["half_life_months"]).sort_values("half_life_months")
-    ax.bar(identifiable["anomaly"], identifiable["half_life_months"])
+    if identifiable.empty:
+        ax.set(ylabel="Half-life (months)", title="Post-publication half-lives (decay significant at 5%)")
+        return ax
+    measured = identifiable.loc[~identifiable["extrapolated"].fillna(False)]
+    extrapolated = identifiable.loc[identifiable["extrapolated"].fillna(False)]
+    if not measured.empty:
+        ax.bar(measured["anomaly"], measured["half_life_months"], color="#4C72B0",
+               label="Measured & within observed span")
+    if not extrapolated.empty:
+        ax.bar(extrapolated["anomaly"], extrapolated["half_life_months"],
+               color="#4C72B0", hatch="//", edgecolor="#2a3f5f", linewidth=1,
+               label="Extrapolated (half-life > observed span)")
     ax.set(
         ylabel="Half-life (months)",
-        title="Post-publication half-lives (decay significant at 5%)",
+        title="Post-publication half-lives (mean decay significant at 5%)",
     )
+    ax.legend(fontsize=8)
     ax.tick_params(axis="x", rotation=90)
     return ax
 
