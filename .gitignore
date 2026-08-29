@@ -16,13 +16,14 @@ dist/
 # Docs (for personal use and project tracking)
 docs/*
 !docs/*.json
-
-
+*.docx
+*_docx.py
 # Data (large size but can be re-downloaded from OSAP / JKP / French)
 data/raw/
 data/processed/
 *.parquet
 *.feather
+
 
 # Regenerable analysis outputs (figures, derived tables)
 results/figures/starter*
