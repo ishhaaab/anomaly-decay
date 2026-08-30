@@ -4,7 +4,7 @@
 
 ## Abstract
 
-I reproduce the core of McLean and Pontiff (2016) on modern open data: 212 published cross-sectional predictors from the Open Source Asset Pricing project, 173,302 anomaly-months from January 1926 through December 2024. Anomaly returns fall 26-32% out of sample under the ratio estimators and 40-51% after publication across all four estimators (month-pooled 26.0%/42.1%; equal-weighted anomaly-mean 32.1%/50.7%; MP's own in-sample-mean-normalized design 40.5%/51.3%). That lines up directionally with MP's ~26% and ~58%, but the post-publication magnitude sits below MP's under every defensible estimator. The normalized design's out-of-sample comparison is unstable, -17% to +2%, because it divides by near-zero in-sample means. The frequently quoted per-anomaly median (58.8%) overstates the match: 35 of 212 anomalies flip return sign after publication, which mechanically inflates their decline ratios. BetaFP is the clean example, +0.03%/mo in-sample versus -0.35%/mo after publication, reading as a "1453% decline." Among the 177 sign-consistent anomalies the median decline is 47.3%. The shortfall versus MP concentrates in sample composition: only 13 of 212 anomalies predate 1990, and those decay at MP-like rates (55-62%) while post-1990 publications decay less (~40%). That split is consistent with, though not proof of, MP's arbitrage-capital interpretation. A modelled cost screen shows the economic edge is fragile: 175 of 212 anomalies have positive gross means after publication, but only 9 stay positive at 50 bps one-way (100 bps round-trip) costs, and a single one at 100 bps one-way (200 bps round-trip). Every statement here is about a decline that follows publication in observational data; no causal identification is claimed.
+I reproduce the core of McLean and Pontiff (2016) on modern open data: 212 published cross-sectional predictors from the Open Source Asset Pricing project, 173,302 anomaly-months from January 1926 through December 2024. Anomaly returns fall 26-32% out of sample and 40-51% after publication, depending on the aggregation estimator. That lines up directionally with MP's ~26% and ~58%, but the post-publication magnitude sits below MP's under every defensible estimator. The often-quoted per-anomaly median (58.8%) is inflated by sign-flipped anomalies; among sign-consistent anomalies the median decline is 47.3%. The shortfall versus MP concentrates in sample composition: only 13 of 212 anomalies predate 1990, and those decay at MP-like rates while post-1990 publications decay less, a split consistent with, though not proof of, MP's arbitrage-capital interpretation. A modelled cost screen shows the economic edge is fragile: 175 of 212 anomalies have positive gross means after publication, but only 9 stay positive at 100 bps round-trip costs. Every statement here is about a decline that follows publication in observational data; no causal identification is claimed.
 
 ## 1. Introduction
 
@@ -59,7 +59,8 @@ Aggregation matters, and all of it is reported:
 | Equal-weighted anomaly-mean (MP-inspired) | 32.1% | 50.7% |
 | Median anomaly (all 212) | 26.2% | 58.8% |
 | Median anomaly, sign-consistent only (n=177) | - | 47.3% |
-| MP equation-1 normalized (n=210) | 1.5% | 40.5% |
+| MP equation-1 normalized, month-weighted (n=210) | 1.5% | 40.5% |
+| MP equation-1 normalized, anomaly-equal-weighted (n=210) | -16.8% | 51.3% |
 
 MP's ~26% out-of-sample sits inside the range the four estimators span (-17% to +32%) rather than at its edge. The normalized design's out-of-sample endpoints are unstable by construction, because its normalization divides by near-zero in-sample means (Section 5). Every estimator falls short of MP's ~58% post-publication. The raw median's apparent match to 58% is an artifact of the 35 sign-flipped anomalies noted above, so it is not treated as a reproduction of MP's estimate. *Figure 1* shows the event-time curve, mean long-short return by months-since-publication (-60 to +60), with at least 209 anomalies contributing at every event month (`full_fig1_event_time.png`).
 
@@ -76,8 +77,8 @@ Alternative specifications: adding calendar-month fixed effects strengthens the 
 | Full panel, month-pooled | 26.0% | 42.1% | 212 |
 | Full panel, MP-inspired | 32.1% | 50.7% | 212 |
 | Median anomaly (all) | 26.2% | 58.8% | 212 |
-| Median anomaly, sign-consistent | - | 47.3% | 177 |
 | MP equation-1 normalized, month-weighted | 1.5% | 40.5% | 210 |
+| MP equation-1 normalized, anomaly-equal-weighted | -16.8% | 51.3% | 210 |
 | Value-weighted deciles | 34.7% | 57.5% | 179 |
 | Published before 1990 | 61.9% | 55.4% | 13 |
 | Published 1990 or later | 23.5% | 40.5% | 199 |

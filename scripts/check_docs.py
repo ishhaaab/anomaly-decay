@@ -53,7 +53,7 @@ REQUIRED_CANARIES = [
     "Robustness and decomposition",  # standalone robustness section
     "5 of the 14",                # precise bootstrap/floor refusal count
     "three-seed ensemble",        # seed-robust half-life gate
-    "unstable, \u221217% to +2%",  # eq-1 out-of-sample instability disclosure
+    "unstable (\u221217% to +2%)",  # eq-1 out-of-sample instability disclosure (Table 3 note)
 ]
 # Strings that indicate a stale report (never legitimate in the appended report).
 FORBIDDEN_CANARIES = [

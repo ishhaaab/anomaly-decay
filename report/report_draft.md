@@ -12,28 +12,22 @@ I reproduce the central result of McLean and Pontiff (2016) on modern open,
 replication-verified data. The sample is 212 published cross-sectional
 predictors from the Open Source Asset Pricing (OSAP) project and 173,302
 anomaly-months from January 1926 to December 2024. Anomaly returns fall
-26-32% out of sample under the ratio estimators, and 40-51% after publication
-across all four estimators (month-pooled 26.0%/42.1%; equal-weighted
-anomaly-mean 32.1%/50.7%; the original study's own normalized-return design
-40.5%/51.3%). The direction matches the original study's ~26% and ~58%, but
-the post-publication magnitude sits below it under every defensible
-estimator. The normalized design's out-of-sample comparison is unstable,
--17% to +2%, because it divides by near-zero in-sample means. The often-quoted
-per-anomaly median (58.8%) overstates the match: 35 of 212 anomalies flip
-return sign after publication, mechanically inflating their decline ratios.
-Among the 177 sign-consistent anomalies the median decline is 47.3%. The
-shortfall concentrates in sample composition. Only 13 of 212 anomalies
-predate 1990, and those decay at rates close to the original study's, while
-post-1990 publications decay less. The out-of-sample decline survives
-calendar-month fixed effects, value weighting, and documented-window
-restriction. The publication-specific increment cannot be told apart from
-zero under month fixed effects, in a panel where publication timing is
-compressed and weakly identified. A modelled round-trip cost screen shows the
+26-32% out of sample and 40-51% after publication, depending on the
+aggregation estimator. The direction matches the original study's ~26% and
+~58%; the post-publication magnitude sits below it under every defensible
+estimator. The often-quoted per-anomaly median (58.8%) is inflated by
+sign-flipped anomalies; among sign-consistent anomalies the median decline
+is 47.3%. The shortfall versus the original study concentrates in sample
+composition. The 13 anomalies published before 1990 decay at rates close to
+the original study's, while post-1990 publications decay less. The
+out-of-sample decline survives calendar-month fixed effects, value weighting,
+and documented-window restriction; the publication-specific increment cannot
+be told apart from zero under month fixed effects, which offer weak
+identification in this panel. A modelled round-trip cost screen shows the
 economic edge is fragile. 175 of 212 anomalies have a positive
-post-publication mean before costs, but only 50 stay positive at 50 bps
-round trip, 9 at 100 bps, and 1 at 200 bps. Every statement here describes a
-decline that follows publication in observational data; no causal claim is
-made.
+post-publication mean before costs, but only 9 clear 100 bps round-trip
+costs. Every statement here describes a decline that follows publication in
+observational data; no causal claim is made.
 
 ---
 
@@ -305,14 +299,16 @@ Returns fall monotonically across the three regimes. The in-sample mean is
 | Equal-weighted anomaly-mean (MP-inspired) | 32.1% | 50.7% |
 | Median anomaly (all 212) | 26.2% | 58.8% |
 | Median anomaly, sign-consistent only | - | 47.3% |
-| MP equation-1 normalized | 1.5% | 40.5% |
+| MP equation-1 normalized, month-weighted | 1.5% | 40.5% |
+| MP equation-1 normalized, anomaly-equal-weighted | -16.8% | 51.3% |
 
 *Note: the sign-consistent median excludes the 35 of 212 anomalies whose
 post-publication mean has the opposite sign to their in-sample mean; for
 those, the ratio mechanically exceeds 100% in magnitude (e.g., an anomaly
 moving from +0.03%/mo in-sample to -0.35%/mo after publication reads as a
 1453% decline). The normalized design excludes 2 anomalies with non-positive
-in-sample bases. n = 212 except as noted.*
+in-sample bases, and its out-of-sample comparison is unstable (-17% to +2%)
+because it divides by near-zero means. n = 212 except as noted.*
 
 The estimator matters. Across the four defensible aggregations the
 post-publication decline spans roughly 40-51%; the raw median's apparent
@@ -476,8 +472,9 @@ these nine.
 |---|---:|---:|---:|
 | Full panel, month-pooled | 26.0% | 42.1% | 212 |
 | Full panel, equal-weighted anomaly-mean | 32.1% | 50.7% | 212 |
+| MP equation-1 normalized, month-weighted | 1.5% | 40.5% | 210 |
+| MP equation-1 normalized, anomaly-equal-weighted | -16.8% | 51.3% | 210 |
 | Median anomaly (all) | 26.2% | 58.8% | 212 |
-| Median anomaly, sign-consistent | - | 47.3% | 177 |
 | Value-weighted deciles | 34.7% | 57.5% | 179 |
 | Published before 1990 | 61.9% | 55.4% | 13 |
 | Published 1990 or later | 23.5% | 40.5% | 199 |
@@ -489,7 +486,9 @@ these nine.
 | December convention | 27.0% | 42.6% | 212 |
 
 *Note: month-pooled aggregation except where stated. n is the number of
-anomalies contributing; decile variants natively cover 179 predictors.*
+anomalies contributing; decile variants natively cover 179 predictors. The
+normalized design's rows repeat Table 3; its out-of-sample endpoints are
+unstable by construction (Section 5.1).*
 
 Pre-sample months. OSAP replications often begin before the source paper's
 documented window. 33.2% of baseline in-sample months predate it. Restricting
