@@ -86,6 +86,12 @@ def classify_regimes(
     OSAP documents publication year, not necessarily publication month. Phase 0
     therefore uses January of that year and records the convention in the data.
     The sample-end boundary is the end of the documented sample year.
+
+    Regime boundaries are compared as calendar periods (``to_period("M")``),
+    not raw timestamps: OSAP month labels are last-*trading*-day timestamps
+    (e.g. 1998-01-30), so a timestamp comparison against a month-end boundary
+    would misclassify the publication month itself for months whose last
+    trading day precedes the calendar month-end.
     """
     required = {"anomaly", "month", "return"}
     missing = required - set(returns.columns)
@@ -100,9 +106,10 @@ def classify_regimes(
     sample_end = pd.Timestamp(sample_end_year, 12, 31)
     result["sample_end"] = sample_end
     result["publication_date"] = publication_date
+    month_period = result["month"].dt.to_period("M")
     result["regime"] = "in_sample"
-    result.loc[result["month"] > sample_end, "regime"] = "post_sample_pre_publication"
-    result.loc[result["month"] >= publication_date, "regime"] = "post_publication"
+    result.loc[month_period > sample_end.to_period("M"), "regime"] = "post_sample_pre_publication"
+    result.loc[month_period >= publication_date.to_period("M"), "regime"] = "post_publication"
     result["post_sample"] = result["regime"].ne("in_sample")
     result["post_publication"] = result["regime"].eq("post_publication")
     result["event_month"] = (
