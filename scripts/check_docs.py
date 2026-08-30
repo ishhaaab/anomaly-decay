@@ -47,7 +47,7 @@ ARTIFACT_GLOBS = [
 # Strings the current report must contain (paragraph text, pre-encoding).
 REQUIRED_CANARIES = [
     "47.3",                       # sign-consistent median (the fixed headline)
-    "9 / 212",                    # current survival count at 100 bps round trip
+    "50 / 212",                   # current survival count at the 50 bps round-trip cap
     "sign-consistent",            # the median caveat exists
     "tangency-portfolio",         # tang described correctly
     "Robustness and decomposition",  # standalone robustness section
