@@ -4,7 +4,7 @@
 
 ## Abstract
 
-I reproduce the core of McLean and Pontiff (2016) on modern open data: 212 published cross-sectional predictors from the Open Source Asset Pricing project, 173,302 anomaly-months from January 1926 through December 2024. Anomaly returns fall 26-32% out of sample and 40-51% after publication, depending on the aggregation estimator. That lines up directionally with MP's ~26% and ~58%, but the post-publication magnitude sits below MP's under every defensible estimator. The often-quoted per-anomaly median (58.8%) is inflated by sign-flipped anomalies; among sign-consistent anomalies the median decline is 47.3%. The shortfall versus MP concentrates in sample composition: only 13 of 212 anomalies predate 1990, and those decay at MP-like rates while post-1990 publications decay less, a split consistent with, though not proof of, MP's arbitrage-capital interpretation. A modelled cost screen shows the economic edge is fragile: 175 of 212 anomalies have positive gross means after publication, but only 9 stay positive at 100 bps round-trip costs. Every statement here is about a decline that follows publication in observational data; no causal identification is claimed.
+I reproduce the core of McLean and Pontiff (2016) on modern open data: 212 published cross-sectional predictors from the Open Source Asset Pricing project, 173,302 anomaly-months from January 1926 through December 2024. Anomaly returns fall 26-32% out of sample and 40-51% after publication, depending on the aggregation estimator. That lines up directionally with MP's ~26% and ~58%, but the post-publication magnitude sits below MP's under every defensible estimator. The often-quoted per-anomaly median (58.8%) is inflated by sign-flipped anomalies; among sign-consistent anomalies the median decline is 47.3%. The shortfall versus MP concentrates in sample composition: only 13 of 212 anomalies predate 1990, and those decay at MP-like rates while post-1990 publications decay less, a split consistent with, though not proof of, MP's arbitrage-capital interpretation. A modelled cost screen shows the economic edge is fragile: 175 of 212 anomalies have positive gross means after publication, but only 50 stay positive at 50 bps round-trip costs. Every statement here is about a decline that follows publication in observational data; no causal identification is claimed.
 
 ## 1. Introduction
 
@@ -107,11 +107,13 @@ Modelled net-of-cost survival under assumed trading frictions. These are not act
 | One-way cost | Round-trip | Gross-positive post-pub anomalies |
 |---|---:|---:|
 | 0 bps | 0 bps | 175 / 212 |
+| 2.5 bps | 5 bps | 158 / 212 |
+| 5 bps | 10 bps | 147 / 212 |
+| 10 bps | 20 bps | 118 / 212 |
+| 15 bps | 30 bps | 88 / 212 |
 | 25 bps | 50 bps | 50 / 212 |
-| 50 bps | 100 bps | 9 / 212 |
-| 100 bps | 200 bps | 1 / 212 |
 
-Even before demanding statistical significance, roughly 96% of post-publication anomaly returns would not clear 100 bps round-trip costs. For equal-weighted, microcap-loaded portfolios the true monthly cost burden likely exceeds the assumed constant, so these counts are best read as upper bounds on survivability.
+Even before demanding statistical significance, roughly 76% of post-publication anomaly returns would not clear 50 bps round-trip costs. For equal-weighted, microcap-loaded portfolios the true monthly cost burden likely exceeds the assumed constant, so these counts are best read as upper bounds on survivability.
 
 Half-lives. The mean long-short return is fit to an exponential decay of the *level*, E[r_t] = a·exp(b·t) with b < 0, by nonlinear least squares on post-publication months (at least 24 observations), with the decay rate's standard error Newey-West HAC robust to serial correlation and heteroskedasticity. A half-life is reported only when all three identification checks clear. First, the asymptotic HAC t-statistic must be at most -1.96. Second, the 97.5th percentile of the moving-block bootstrap distribution of the decay rate (999 replications, 12-month blocks) must be below zero under every seed in a three-seed ensemble, so identification does not depend on the bootstrap draw. The percentile criterion is used because the std-based bootstrap t does not converge for these heavy-tailed refit distributions; it swings by more than a full t-unit across seeds and collapses to near zero at high replication counts for series with pathological refit tails. Third, the implied half-life must be at least 12 months, because monthly long-short data cannot tell a faster decay from a one-time level shift; shorter implied half-lives are treated as outliers masquerading as decay.
 

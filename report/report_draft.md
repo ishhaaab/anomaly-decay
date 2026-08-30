@@ -25,7 +25,7 @@ and documented-window restriction; the publication-specific increment cannot
 be told apart from zero under month fixed effects, which offer weak
 identification in this panel. A modelled round-trip cost screen shows the
 economic edge is fragile. 175 of 212 anomalies have a positive
-post-publication mean before costs, but only 9 clear 100 bps round-trip
+post-publication mean before costs, but only 50 clear 50 bps round-trip
 costs. Every statement here describes a decline that follows publication in
 observational data; no causal claim is made.
 
@@ -390,14 +390,9 @@ modelled round-trip cost.**
 | 0 bps | 0 bps | 175 / 212 |
 | 2.5 bps | 5 bps | 158 / 212 |
 | 5 bps | 10 bps | 147 / 212 |
-| 7.5 bps | 15 bps | 135 / 212 |
 | 10 bps | 20 bps | 118 / 212 |
-| 12.5 bps | 25 bps | 104 / 212 |
 | 15 bps | 30 bps | 88 / 212 |
-| 20 bps | 40 bps | 64 / 212 |
 | 25 bps | 50 bps | 50 / 212 |
-| 50 bps | 100 bps | 9 / 212 |
-| 100 bps | 200 bps | 1 / 212 |
 
 *Note: a constant proportional monthly cost is subtracted from every
 anomaly-month; "survive" means a positive mean net return, not realized
@@ -406,11 +401,10 @@ of realized trading costs, which OSAP returns cannot identify.*
 
 The economic edge is fragile. At zero cost, 175 of 212 anomalies have a
 positive post-publication mean. The count falls steeply as the assumed cost
-rises: 50 survive at 50 bps round trip, 9 at 100 bps round trip, and a single
-anomaly at 200 bps round trip. For equal-weighted, microcap-loaded portfolios
-the true monthly cost burden likely exceeds the assumed constant, so these
-counts are best read as upper bounds. Figure 2 shows the survival counts
-across the cost grid for all three regimes.
+rises, and only 50 of 212 survive a 50 bps round trip. For equal-weighted,
+microcap-loaded portfolios the true monthly cost burden likely exceeds the
+assumed constant, so these counts are best read as upper bounds. Figure 2
+shows the survival counts across the cost grid for all three regimes.
 
 ### 5.5 Half-lives
 
