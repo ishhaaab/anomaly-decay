@@ -29,7 +29,7 @@ On OSAP release `202510` (October 2025, v2.0.0), with 212 published predictors a
 - The publication-specific increment can't be told apart from zero under month fixed effects (t ≈ 0). Because publication years are compressed (1973–2016, median 2006), month fixed effects can't separate a small publication effect from none in this panel.
 - 174 of 212 in-sample means survive Benjamini-Hochberg; 157 of 212 keep a significant FF5 alpha.
 - Half-lives: 9 of 212 anomalies show a post-publication mean decay that passes the asymptotic (HAC) test, a seed-ensemble percentile-bootstrap check, and a 12-month measurement floor, with half-lives from 24 to 373 months.
-- A modelled cost screen: 175 of 212 anomalies have a positive gross post-publication mean, but only 50 survive a 50 bps round trip, 9 survive 100 bps, and 1 survives 200 bps. Read these as upper bounds for equal-weighted, microcap-loaded portfolios.
+- A modelled cost screen: 175 of 212 anomalies have a positive gross post-publication mean, but only 50 survive a 50 bps round trip. Read these as upper bounds for equal-weighted, microcap-loaded portfolios.
 
 ## 3. Method overview
 
