@@ -32,6 +32,53 @@ def _fit_exponential_decay(time_vals: np.ndarray, return_vals: np.ndarray):
     return a, b, b_se, b / b_se
 
 
+def _bootstrap_decay_q975(
+    time_vals: np.ndarray,
+    return_vals: np.ndarray,
+    a: float,
+    b: float,
+    n_reps: int = 999,
+    block_length: int = 12,
+    seed: int = 0,
+) -> float:
+    """97.5th percentile of the moving-block bootstrap distribution of ``b``.
+
+    Resamples 12-month blocks of NLS residuals (in event-time order) around the
+    fitted curve and refits with a warm start; returns q97.5 of the refitted
+    decay rates, so ``q975 < 0`` means the resampled decay is negative at the
+    5% level (percentile-interval criterion).
+
+    Quantiles, not the sample standard deviation, are used as the spread
+    summary: for outlier-dominated monthly long-short series the b* distribution
+    is heavy-tailed (pathological refits put rare draws at extreme |b|), the
+    sample std does not converge as replications grow, and a std-based
+    t-statistic is unstable across seeds. Quantiles converge. Deterministic
+    for a fixed seed.
+    """
+    def model(t, a_, b_):
+        return a_ * np.exp(b_ * t)
+
+    order = np.argsort(time_vals)
+    t_sorted = time_vals[order]
+    resid = return_vals[order] - a * np.exp(b * t_sorted)
+    n = len(t_sorted)
+    n_blocks = int(np.ceil(n / block_length))
+    rng = np.random.default_rng(seed)
+    draws = np.full(n_reps, np.nan)
+    for i in range(n_reps):
+        starts = rng.integers(0, n - block_length + 1, n_blocks)
+        resampled = np.concatenate([resid[s : s + block_length] for s in starts])[:n]
+        try:
+            popt, _ = curve_fit(model, t_sorted, a * np.exp(b * t_sorted) + resampled, p0=(a, b), maxfev=5000)
+            draws[i] = popt[1]
+        except Exception:
+            continue
+    draws = draws[np.isfinite(draws)]
+    if len(draws) < max(50, n_reps // 2):
+        return np.nan
+    return float(np.quantile(draws, 0.975))
+
+
 def benjamini_hochberg(pvalues: pd.Series, alpha: float = 0.05) -> pd.DataFrame:
     """Return BH-adjusted p-values and rejection flags."""
     values = pd.to_numeric(pvalues, errors="raise").to_numpy()
@@ -77,22 +124,38 @@ def estimate_half_life(
     panel: pd.DataFrame,
     min_observations: int = 24,
     min_decay_tstat: float = -1.96,
+    bootstrap_reps: int = 999,
+    bootstrap_seeds: tuple[int, ...] = (0, 1, 2),
+    min_half_life_months: float = 12.0,
 ) -> pd.DataFrame:
     """Estimate the post-publication half-life of the mean return.
 
     Fits an exponential decay of the mean long-short return *level* to
     post-publication months (event_month >= 0):  E[r_t] = a * exp(b * t) with
-    b < 0, estimated by nonlinear least squares. The decay rate standard error
-    is Newey-West (HAC) robust to autocorrelation and heteroskedasticity. A
-    half-life (the time for the mean to halve, -ln(2)/b) is reported only when
-    a > 0, b < 0, and the HAC t-statistic for b <= ``min_decay_tstat``
-    (default -1.96). Identified half-lives are additionally flagged as
-    ``extrapolated`` (with ``observed_span_months``) when the half-life exceeds
-    the length of the observed post-publication window, so such values can be
-    shown as projections rather than measured decays. This replaces the earlier
-    log|return| model, which measured shrinkage of absolute-return magnitude
-    (dominated by small-|r| months) rather than decay of the mean. Unidentifiable
-    fits are reported as missing, never imputed.
+    b < 0, estimated by nonlinear least squares. A half-life (the time for the
+    mean to halve, -ln(2)/b) is reported only when *all* identification checks
+    clear:
+
+    1. the Newey-West (HAC) t-statistic of the decay rate is at most
+       ``min_decay_tstat`` (default -1.96);
+    2. the 97.5th percentile of the moving-block bootstrap distribution of the
+       decay rate (``_bootstrap_decay_q975``, ``bootstrap_reps`` replications,
+       12-month blocks) is below zero for **every** seed in
+       ``bootstrap_seeds`` — a seed ensemble, so identification cannot depend
+       on the bootstrap draw. The percentile criterion is used because it
+       converges under the heavy-tailed refit distributions that make a
+       std-based bootstrap t unstable across seeds. The reported
+       ``bootstrap_q975`` is the worst (largest) value across the ensemble;
+    3. the implied half-life is at least ``min_half_life_months`` (default 12):
+       monthly long-short data cannot distinguish a faster decay from a
+       one-time level shift, so shorter implied half-lives are treated as
+       outliers masquerading as decay.
+
+    Identified half-lives are additionally flagged as ``extrapolated`` (with
+    ``observed_span_months``) when the half-life exceeds the length of the
+    observed post-publication window, so such values can be shown as
+    projections rather than measured decays. Unidentifiable fits are reported
+    as missing, never imputed.
     """
     rows = []
     for anomaly, group in panel.groupby("anomaly"):
@@ -104,7 +167,8 @@ def estimate_half_life(
         n = len(return_vals)
         observed_span = float(time_vals.max() - time_vals.min()) if n else np.nan
         base = {"anomaly": anomaly, "n": n, "decay_rate": np.nan,
-                "decay_rate_tstat": np.nan, "half_life_months": np.nan,
+                "decay_rate_tstat": np.nan, "bootstrap_q975": np.nan,
+                "half_life_months": np.nan,
                 "observed_span_months": observed_span, "extrapolated": False}
         if n < min_observations:
             rows.append({**base, "fit_status": "insufficient_observations"})
@@ -117,21 +181,34 @@ def estimate_half_life(
         except Exception:
             rows.append({**base, "fit_status": "fit_failed"})
             continue
-        identified = a > 0 and b < 0 and tstat <= min_decay_tstat
+        row = {**base, "decay_rate": b, "decay_rate_tstat": tstat}
+        asymptotic_pass = a > 0 and b < 0 and tstat <= min_decay_tstat
+        if asymptotic_pass:
+            q975s = [
+                _bootstrap_decay_q975(
+                    time_vals, return_vals, a, b,
+                    n_reps=bootstrap_reps, seed=seed,
+                )
+                for seed in bootstrap_seeds
+            ]
+            worst_q975 = max(q975s) if all(np.isfinite(q) for q in q975s) else np.nan
+            row["bootstrap_q975"] = worst_q975
+            identified = bool(np.isfinite(worst_q975) and worst_q975 < 0)
+        else:
+            identified = False
         hl = -np.log(2) / b if identified else np.nan
+        # A half-life faster than the measurement floor is an outlier artifact,
+        # not a measurable decay (a one-time level shift fits as fast decay).
+        if identified and np.isfinite(hl) and hl < min_half_life_months:
+            identified = False
+            hl = np.nan
         # A half-life beyond the length of the observed post-publication window
         # is a projection of the fitted line, not a measured decay: the "half"
         # never actually occurs inside the data. Flag it so it can be shown
         # distinctly rather than as an equally-anchored point estimate.
         extrapolated = bool(identified and np.isfinite(hl) and hl > observed_span)
-        rows.append(
-            {
-                **base,
-                "decay_rate": b,
-                "decay_rate_tstat": tstat,
-                "half_life_months": hl,
-                "extrapolated": extrapolated,
-                "fit_status": "identified" if identified else "not_identified",
-            }
-        )
+        row["half_life_months"] = hl
+        row["extrapolated"] = extrapolated
+        row["fit_status"] = "identified" if identified else "not_identified"
+        rows.append(row)
     return pd.DataFrame(rows)
