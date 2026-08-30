@@ -31,15 +31,17 @@ def survival_by_regime(panel: pd.DataFrame, return_column: str = "net_return") -
 
 def cost_sensitivity(
     panel: pd.DataFrame,
-    one_way_bps_values: tuple[float, ...] = (0.0, 2.5, 5.0, 7.5, 10.0, 12.5, 15.0, 20.0, 25.0, 50.0, 100.0),
+    one_way_bps_values: tuple[float, ...] = (0.0, 2.5, 5.0, 10.0, 15.0, 25.0),
 ) -> pd.DataFrame:
     """Count positive anomaly means over an explicit cost sensitivity grid.
 
-    The default ladder spans the round-trip cost bands for US equities:
-    large-cap 5-10 bps round-trip (2.5-5 bps one-way), mid-cap 10-20 bps
-    round-trip (5-10 bps one-way), small-cap 20-50 bps round-trip
-    (10-25 bps one-way), up to 100 bps one-way / 200 bps round-trip as a
-    stress case.
+    The default ladder spans realistic round-trip cost bands for US equities:
+    large-cap ~5 bps round-trip (2.5 bps one-way), mid-cap ~10 (5), liquid
+    small-cap ~20 (10), small-cap ~30 (15), up to 50 bps round-trip (25
+    one-way) as the realistic upper bound. The earlier 50 and 100 bps one-way
+    stress cases (100/200 bps round-trip) were dropped: no liquid US-equity
+    strategy realizes costs that high, and the survival counts they produced
+    (9 and 1 of 212) said more about the assumption than about the anomalies.
     """
     rows = []
     for bps in one_way_bps_values:

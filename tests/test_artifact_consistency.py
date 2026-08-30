@@ -43,7 +43,7 @@ GOLDEN = {
     "eq1_month_weighted_postpub": 0.4047,  # 40.5%
     "bh_insample_survivors": 174,
     "ff5_alpha_survivors": 157,
-    "survival_postpub": {0.0: 175, 25.0: 50, 50.0: 9, 100.0: 1},
+    "survival_postpub": {0.0: 175, 2.5: 158, 5.0: 147, 10.0: 118, 15.0: 88, 25.0: 50},
     "beta_post_sample": -0.001449,
     "beta_post_publication": -0.001269,
     "identified_half_lives": {
